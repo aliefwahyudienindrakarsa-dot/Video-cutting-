@@ -543,42 +543,42 @@
         let resultBlobUrl = null;
 
         // Initialize FFmpeg
-        async function initFFmpeg() {
-            try {
-                if (typeof window.FFmpegWASM !== 'undefined') {
-                    isFFmpegV12 = true;
-                    ffmpeg = new window.FFmpegWASM.FFmpeg();
-                    FFmpegUtil = window.FFmpegWASM;
-                    
-                    ffmpeg.on('log', ({ message }) => handleLog(message));
-                    ffmpeg.on('progress', ({ progress }) => handleProgress(progress));
-                    
-                    await ffmpeg.load({
-                        coreURL: 'ffmpeg/ffmpeg-core.js',
-                        wasmURL: 'ffmpeg/ffmpeg-core.wasm',
-                        workerURL: 'ffmpeg/ffmpeg-core.worker.js'
-                    });
-                } else if (typeof window.FFmpeg !== 'undefined') {
-                    isFFmpegV12 = false;
-                    ffmpeg = window.FFmpeg.createFFmpeg({
-                        corePath: 'ffmpeg/ffmpeg-core.js',
-                        log: true
-                    });
-                    
-                    ffmpeg.setLogger(({ message }) => handleLog(message));
-                    ffmpeg.setProgress(({ ratio }) => handleProgress(ratio));
-                    
-                    await ffmpeg.load();
-                } else {
-                    throw new Error("FFmpeg library not found globally.");
-                }
-                loadingOverlay.classList.add('hidden');
-            } catch (err) {
-                loadingText.textContent = "Error loading FFmpeg: " + err.message;
-                loadingText.style.color = "var(--danger)";
-                console.error("FFmpeg Init Error:", err);
-            }
+         async function initFFmpeg() {
+    loadingText.innerHTML = "Mengecek sistem...<br>";
+    try {
+        // Cek apakah Vercel berhasil mengirim header keamanan
+        if (typeof SharedArrayBuffer === 'undefined') {
+            throw new Error("SharedArrayBuffer diblokir! vercel.json gagal bekerja atau browser tidak support.");
         }
+        loadingText.innerHTML += "Sistem OK.<br>Mendeteksi FFmpeg...<br>";
+
+        if (typeof window.FFmpegWASM !== 'undefined') {
+            loadingText.innerHTML += "Versi V12 ditemukan.<br>Mendownload mesin (bisa 1-2 menit)...<br>";
+            isFFmpegV12 = true;
+            ffmpeg = new window.FFmpegWASM.FFmpeg();
+            FFmpegUtil = window.FFmpegWASM;
+            
+            // Tampilkan log proses ke layar loading
+            ffmpeg.on('log', ({ message }) => {
+                loadingText.innerHTML = `<span style="font-size:14px;color:#94a3b8">${message}</span>`;
+            });
+            
+            await ffmpeg.load({
+                coreURL: '/ffmpeg/ffmpeg-core.js',
+                wasmURL: '/ffmpeg/ffmpeg-core.wasm',
+                workerURL: '/ffmpeg/ffmpeg-core.worker.js'
+            });
+            loadingText.innerHTML = "Berhasil dimuat!";
+        } else {
+            throw new Error("File ffmpeg.js tidak terbaca sama sekali.");
+        }
+        loadingOverlay.classList.add('hidden');
+    } catch (err) {
+        // Tampilkan pesan error ke layar
+        loadingText.innerHTML += `<br><br><span style="color:var(--danger); font-size:18px;"><b>ERROR:</b> ${err.message}</span>`;
+        console.error("FFmpeg Init Error:", err);
+    }
+}
 
         // Helpers
         function formatTime(seconds) {
