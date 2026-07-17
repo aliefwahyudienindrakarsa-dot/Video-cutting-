@@ -399,16 +399,16 @@
       }
 
       // Initialize FFmpeg
-      async function initFFmpeg() {
+            async function initFFmpeg() {
         try {
           DOM.loadingHint.textContent = "Checking environment...";
           
           if (typeof SharedArrayBuffer === 'undefined') {
-            throw new Error("SharedArrayBuffer is blocked. Ensure server sends COOP/COEP headers.");
+            throw new Error("SharedArrayBuffer diblokir. Browser tidak mendukung atau headers COOP/COEP gagal.");
           }
 
           if (typeof window.FFmpegWASM === 'undefined') {
-            throw new Error("FFmpeg script not loaded properly.");
+            throw new Error("FFmpeg script tidak termuat.");
           }
 
           ffmpeg = new window.FFmpegWASM.FFmpeg();
@@ -424,9 +424,9 @@
             DOM.progressText.textContent = `Processing ${p}%`;
           });
 
-          DOM.loadingHint.textContent = "Downloading WebAssembly core from CDN...";
+          DOM.loadingHint.textContent = "Menginisialisasi modul...";
           
-          // Menggunakan link CDN langsung agar tidak perlu file lokal
+          // Menggunakan konfigurasi tanpa worker eksternal untuk menghindari CORS
           await ffmpeg.load({
             coreURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.js',
             wasmURL: 'https://unpkg.com/@ffmpeg/core@0.12.6/dist/umd/ffmpeg-core.wasm'
@@ -436,12 +436,11 @@
           DOM.loadingOverlay.classList.add('hidden');
         } catch (err) {
           DOM.loadingHint.textContent = `Error: ${err.message}`;
-          DOM.loadingHint.style.color = "var(--danger)";
-          document.querySelector('.loading-spinner').style.borderTopColor = "var(--danger)";
           console.error("FFmpeg Init Error:", err);
-          alert(`Failed to initialize FFmpeg.\n${err.message}`);
+          alert(`Error: ${err.message}`);
         }
       }
+
 
       // Handle File Upload
       function handleFileSelect(file) {
