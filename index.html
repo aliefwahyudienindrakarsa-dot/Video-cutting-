@@ -1,0 +1,947 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Video Trimmer Pro</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --glass-bg: rgba(30, 41, 59, 0.7);
+            --glass-border: rgba(255, 255, 255, 0.1);
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --danger: #ef4444;
+            --danger-hover: #dc2828;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --handle-color: #ffffff;
+            --track-bg: rgba(255, 255, 255, 0.2);
+            --progress-fill: #10b981;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background: linear-gradient(135deg, #020617 0%, #0f172a 100%);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+            width: 100%;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .glass-panel {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 24px;
+            box-shadow: 0 4px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        h1 {
+            font-size: 2rem;
+            font-weight: 700;
+            background: linear-gradient(to right, #60a5fa, #a78bfa);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 8px;
+        }
+
+        .upload-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            border: 2px dashed var(--glass-border);
+            border-radius: 12px;
+            padding: 40px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .upload-section:hover {
+            border-color: var(--primary);
+            background: rgba(59, 130, 246, 0.05);
+        }
+
+        .upload-section input[type="file"] {
+            display: none;
+        }
+
+        .upload-icon {
+            font-size: 48px;
+            margin-bottom: 16px;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .main-workspace {
+            display: none;
+            grid-template-columns: 2fr 1fr;
+            gap: 24px;
+        }
+
+        @media (max-width: 900px) {
+            .main-workspace {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .video-container {
+            width: 100%;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #000;
+            position: relative;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            max-height: 500px;
+            display: block;
+        }
+
+        .metadata-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 20px;
+        }
+
+        .meta-item {
+            background: rgba(0, 0, 0, 0.2);
+            padding: 12px;
+            border-radius: 8px;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            margin-bottom: 4px;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .timeline-wrapper {
+            margin-top: 20px;
+            padding: 10px 0;
+        }
+
+        .timeline {
+            position: relative;
+            height: 60px;
+            background: var(--track-bg);
+            border-radius: 8px;
+            margin: 20px 0;
+            user-select: none;
+        }
+
+        .timeline-fill {
+            position: absolute;
+            height: 100%;
+            background: rgba(59, 130, 246, 0.3);
+            border-top: 2px solid var(--primary);
+            border-bottom: 2px solid var(--primary);
+            pointer-events: none;
+        }
+
+        .timeline-handle {
+            position: absolute;
+            top: -5px;
+            bottom: -5px;
+            width: 16px;
+            background: var(--handle-color);
+            border-radius: 4px;
+            cursor: ew-resize;
+            box-shadow: 0 0 10px rgba(0,0,0,0.5);
+            transform: translateX(-50%);
+            z-index: 10;
+        }
+
+        .timeline-handle::after {
+            content: '';
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: 2px;
+            height: 20px;
+            background: #cbd5e1;
+        }
+
+        .playhead {
+            position: absolute;
+            top: -10px;
+            bottom: -10px;
+            width: 2px;
+            background: var(--danger);
+            transform: translateX(-50%);
+            z-index: 5;
+            pointer-events: none;
+        }
+
+        .playhead::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            border-left: 6px solid transparent;
+            border-right: 6px solid transparent;
+            border-top: 8px solid var(--danger);
+        }
+
+        .controls-row {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            gap: 16px;
+            flex-wrap: wrap;
+        }
+
+        .time-inputs {
+            display: flex;
+            gap: 16px;
+            align-items: center;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .input-group label {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .time-input {
+            background: rgba(0, 0, 0, 0.3);
+            border: 1px solid var(--glass-border);
+            color: var(--text-main);
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-family: monospace;
+            font-size: 1rem;
+            width: 140px;
+            text-align: center;
+        }
+
+        .time-input:focus {
+            outline: none;
+            border-color: var(--primary);
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--primary-hover);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger-hover);
+        }
+
+        .btn-success {
+            background: var(--progress-fill);
+            color: white;
+            display: none;
+        }
+
+        .processing-panel {
+            display: none;
+            margin-top: 20px;
+        }
+
+        .progress-container {
+            width: 100%;
+            height: 12px;
+            background: rgba(0, 0, 0, 0.4);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0%;
+            background: var(--primary);
+            transition: width 0.2s ease;
+        }
+
+        .progress-stats {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+        }
+
+        .log-console {
+            background: rgba(0, 0, 0, 0.5);
+            border: 1px solid var(--glass-border);
+            border-radius: 8px;
+            padding: 12px;
+            height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #a7f3d0;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(15, 23, 42, 0.9);
+            backdrop-filter: blur(8px);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid rgba(255, 255, 255, 0.1);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+    <!-- Load local FFmpeg library -->
+    <script src="ffmpeg/ffmpeg.js"></script>
+</head>
+<body>
+
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <h2 id="loadingText">Loading FFmpeg...</h2>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Video Trimmer Pro</h1>
+            <p style="color: var(--text-muted);">Fast, local, client-side video trimming</p>
+        </header>
+
+        <div class="glass-panel" id="uploadPanel">
+            <label class="upload-section">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">Drag & Drop or Click to Upload Video</div>
+                <div style="font-size: 0.8rem; color: var(--text-muted); margin-top: 8px;">Supports MP4, MOV, MKV, WEBM</div>
+                <input type="file" id="fileInput" accept=".mp4,.mov,.mkv,.webm,video/mp4,video/quicktime,video/x-matroska,video/webm">
+            </label>
+        </div>
+
+        <div class="main-workspace" id="workspace">
+            <div class="left-panel">
+                <div class="glass-panel">
+                    <div class="video-container">
+                        <video id="videoPlayer" controls playsinline></video>
+                    </div>
+
+                    <div class="timeline-wrapper">
+                        <div class="timeline" id="timeline">
+                            <div class="timeline-fill" id="timelineFill"></div>
+                            <div class="playhead" id="playhead"></div>
+                            <div class="timeline-handle" id="handleStart"></div>
+                            <div class="timeline-handle" id="handleEnd"></div>
+                        </div>
+                    </div>
+
+                    <div class="controls-row">
+                        <div class="time-inputs">
+                            <div class="input-group">
+                                <label>Start Time</label>
+                                <input type="text" id="inputStart" class="time-input" value="00:00:00.000">
+                            </div>
+                            <div class="input-group">
+                                <label>End Time</label>
+                                <input type="text" id="inputEnd" class="time-input" value="00:00:00.000">
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="right-panel">
+                <div class="glass-panel">
+                    <div class="metadata-grid">
+                        <div class="meta-item">
+                            <div class="meta-label">Duration</div>
+                            <div class="meta-value" id="metaDuration">--:--:--</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Current Time</div>
+                            <div class="meta-value" id="metaCurrentTime">00:00:00.000</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Resolution</div>
+                            <div class="meta-value" id="metaResolution">Unknown</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">File Size</div>
+                            <div class="meta-value" id="metaSize">0 MB</div>
+                        </div>
+                        <div class="meta-item">
+                            <div class="meta-label">Est. FPS</div>
+                            <div class="meta-value" id="metaFps">Unknown</div>
+                        </div>
+                    </div>
+
+                    <div class="actions">
+                        <button class="btn btn-primary" id="btnTrim" style="width: 100%; margin-bottom: 12px;">
+                            ✂️ Trim Video
+                        </button>
+                        <button class="btn btn-success" id="btnDownload" style="width: 100%; margin-bottom: 12px;">
+                            💾 Download Result
+                        </button>
+                        <button class="btn btn-danger hidden" id="btnCancel" style="width: 100%; margin-bottom: 12px;">
+                            ❌ Cancel
+                        </button>
+                    </div>
+
+                    <div class="processing-panel" id="processingPanel">
+                        <div class="progress-stats">
+                            <span>Processing...</span>
+                            <span id="progressPercent">0%</span>
+                        </div>
+                        <div class="progress-container">
+                            <div class="progress-bar" id="progressBar"></div>
+                        </div>
+                        <div class="meta-label" style="margin-bottom: 8px;">FFmpeg Logs</div>
+                        <div class="log-console" id="logConsole"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const loadingOverlay = document.getElementById('loadingOverlay');
+        const loadingText = document.getElementById('loadingText');
+        const uploadPanel = document.getElementById('uploadPanel');
+        const workspace = document.getElementById('workspace');
+        const fileInput = document.getElementById('fileInput');
+        const videoPlayer = document.getElementById('videoPlayer');
+        
+        const timeline = document.getElementById('timeline');
+        const timelineFill = document.getElementById('timelineFill');
+        const playhead = document.getElementById('playhead');
+        const handleStart = document.getElementById('handleStart');
+        const handleEnd = document.getElementById('handleEnd');
+        
+        const inputStart = document.getElementById('inputStart');
+        const inputEnd = document.getElementById('inputEnd');
+        
+        const metaDuration = document.getElementById('metaDuration');
+        const metaCurrentTime = document.getElementById('metaCurrentTime');
+        const metaResolution = document.getElementById('metaResolution');
+        const metaSize = document.getElementById('metaSize');
+        const metaFps = document.getElementById('metaFps');
+        
+        const btnTrim = document.getElementById('btnTrim');
+        const btnDownload = document.getElementById('btnDownload');
+        const btnCancel = document.getElementById('btnCancel');
+        
+        const processingPanel = document.getElementById('processingPanel');
+        const progressBar = document.getElementById('progressBar');
+        const progressPercent = document.getElementById('progressPercent');
+        const logConsole = document.getElementById('logConsole');
+
+        // State
+        let ffmpeg = null;
+        let FFmpegUtil = null;
+        let isFFmpegV12 = false;
+        
+        let currentFile = null;
+        let originalFileName = "";
+        let originalFileExt = "";
+        let videoDuration = 0;
+        let startTime = 0;
+        let endTime = 0;
+        let isProcessing = false;
+        let resultBlobUrl = null;
+
+        // Initialize FFmpeg
+        async function initFFmpeg() {
+            try {
+                if (typeof window.FFmpegWASM !== 'undefined') {
+                    isFFmpegV12 = true;
+                    ffmpeg = new window.FFmpegWASM.FFmpeg();
+                    FFmpegUtil = window.FFmpegWASM;
+                    
+                    ffmpeg.on('log', ({ message }) => handleLog(message));
+                    ffmpeg.on('progress', ({ progress }) => handleProgress(progress));
+                    
+                    await ffmpeg.load({
+                        coreURL: 'ffmpeg/ffmpeg-core.js',
+                        wasmURL: 'ffmpeg/ffmpeg-core.wasm',
+                        workerURL: 'ffmpeg/ffmpeg-core.worker.js'
+                    });
+                } else if (typeof window.FFmpeg !== 'undefined') {
+                    isFFmpegV12 = false;
+                    ffmpeg = window.FFmpeg.createFFmpeg({
+                        corePath: 'ffmpeg/ffmpeg-core.js',
+                        log: true
+                    });
+                    
+                    ffmpeg.setLogger(({ message }) => handleLog(message));
+                    ffmpeg.setProgress(({ ratio }) => handleProgress(ratio));
+                    
+                    await ffmpeg.load();
+                } else {
+                    throw new Error("FFmpeg library not found globally.");
+                }
+                loadingOverlay.classList.add('hidden');
+            } catch (err) {
+                loadingText.textContent = "Error loading FFmpeg: " + err.message;
+                loadingText.style.color = "var(--danger)";
+                console.error("FFmpeg Init Error:", err);
+            }
+        }
+
+        // Helpers
+        function formatTime(seconds) {
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = Math.floor(seconds % 60);
+            const ms = Math.floor((seconds % 1) * 1000);
+            return `${h.toString().padStart(2, '0')}:${m.toString().padStart(2, '0')}:${s.toString().padStart(2, '0')}.${ms.toString().padStart(3, '0')}`;
+        }
+
+        function parseTime(timeStr) {
+            const parts = timeStr.split(':');
+            if (parts.length !== 3) return 0;
+            const h = parseFloat(parts[0]);
+            const m = parseFloat(parts[1]);
+            const sms = parseFloat(parts[2]);
+            return (h * 3600) + (m * 60) + sms;
+        }
+
+        function formatBytes(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        // FFmpeg Abstractions to handle v11 and v12 differences
+        async function fetchFileData(file) {
+            if (isFFmpegV12) {
+                return await FFmpegUtil.fetchFile(file);
+            } else {
+                return await window.FFmpeg.fetchFile(file);
+            }
+        }
+
+        async function writeFS(name, data) {
+            if (isFFmpegV12) {
+                await ffmpeg.writeFile(name, data);
+            } else {
+                ffmpeg.FS('writeFile', name, data);
+            }
+        }
+
+        async function readFS(name) {
+            if (isFFmpegV12) {
+                return await ffmpeg.readFile(name);
+            } else {
+                return ffmpeg.FS('readFile', name);
+            }
+        }
+
+        function unlinkFS(name) {
+            try {
+                if (isFFmpegV12) {
+                    ffmpeg.deleteFile(name);
+                } else {
+                    ffmpeg.FS('unlink', name);
+                }
+            } catch (e) {
+                // Ignore errors if file doesn't exist
+            }
+        }
+
+        async function execFFmpeg(args) {
+            if (isFFmpegV12) {
+                return await ffmpeg.exec(args);
+            } else {
+                // v11 run returns 0 on success
+                const code = await ffmpeg.run(...args);
+                return code;
+            }
+        }
+
+        // Event Handlers
+        function handleLog(msg) {
+            logConsole.textContent += msg + '\n';
+            logConsole.scrollTop = logConsole.scrollHeight;
+            
+            // Try to extract FPS
+            const fpsMatch = msg.match(/(\d+(?:\.\d+)?) fps/);
+            if (fpsMatch && metaFps.textContent === 'Unknown') {
+                metaFps.textContent = fpsMatch[1];
+            }
+        }
+
+        function handleProgress(ratio) {
+            // ratio is 0 to 1
+            const percent = Math.max(0, Math.min(100, Math.round(ratio * 100)));
+            progressBar.style.width = `${percent}%`;
+            progressPercent.textContent = `${percent}%`;
+        }
+
+        // File Upload
+        fileInput.addEventListener('change', (e) => {
+            const file = e.target.files[0];
+            if (!file) return;
+
+            currentFile = file;
+            originalFileName = file.name.substring(0, file.name.lastIndexOf('.')) || file.name;
+            originalFileExt = file.name.substring(file.name.lastIndexOf('.')) || '.mp4';
+            
+            metaSize.textContent = formatBytes(file.size);
+            
+            const fileUrl = URL.createObjectURL(file);
+            videoPlayer.src = fileUrl;
+            
+            uploadPanel.style.display = 'none';
+            workspace.style.display = 'grid';
+        });
+
+        // Video Metadata Loaded
+        videoPlayer.addEventListener('loadedmetadata', () => {
+            videoDuration = videoPlayer.duration;
+            metaDuration.textContent = formatTime(videoDuration);
+            metaResolution.textContent = `${videoPlayer.videoWidth}x${videoPlayer.videoHeight}`;
+            
+            startTime = 0;
+            endTime = videoDuration;
+            
+            inputStart.value = formatTime(startTime);
+            inputEnd.value = formatTime(endTime);
+            
+            updateHandles();
+        });
+
+        // Video Time Update
+        videoPlayer.addEventListener('timeupdate', () => {
+            metaCurrentTime.textContent = formatTime(videoPlayer.currentTime);
+            const percent = (videoPlayer.currentTime / videoDuration) * 100;
+            playhead.style.left = `${percent}%`;
+
+            // Loop within trim range
+            if (videoPlayer.currentTime > endTime) {
+                videoPlayer.currentTime = startTime;
+                if (!videoPlayer.paused) videoPlayer.play();
+            } else if (videoPlayer.currentTime < startTime) {
+                videoPlayer.currentTime = startTime;
+            }
+        });
+
+        // Timeline Dragging Logic
+        let isDragging = null;
+
+        function updateHandles() {
+            if (videoDuration === 0) return;
+            const startPct = (startTime / videoDuration) * 100;
+            const endPct = (endTime / videoDuration) * 100;
+            
+            handleStart.style.left = `${startPct}%`;
+            handleEnd.style.left = `${endPct}%`;
+            
+            timelineFill.style.left = `${startPct}%`;
+            timelineFill.style.width = `${endPct - startPct}%`;
+        }
+
+        function getPercentFromMouse(e) {
+            const rect = timeline.getBoundingClientRect();
+            const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+            let percent = (clientX - rect.left) / rect.width;
+            return Math.max(0, Math.min(1, percent));
+        }
+
+        function onDragStart(type, e) {
+            e.preventDefault();
+            isDragging = type;
+            document.addEventListener('mousemove', onDragMove);
+            document.addEventListener('touchmove', onDragMove, { passive: false });
+            document.addEventListener('mouseup', onDragEnd);
+            document.addEventListener('touchend', onDragEnd);
+        }
+
+        function onDragMove(e) {
+            if (!isDragging) return;
+            e.preventDefault();
+            
+            const percent = getPercentFromMouse(e);
+            const time = percent * videoDuration;
+
+            if (isDragging === 'start') {
+                if (time < endTime - 0.1) {
+                    startTime = time;
+                    inputStart.value = formatTime(startTime);
+                    videoPlayer.currentTime = startTime;
+                }
+            } else if (isDragging === 'end') {
+                if (time > startTime + 0.1) {
+                    endTime = time;
+                    inputEnd.value = formatTime(endTime);
+                    videoPlayer.currentTime = endTime;
+                }
+            }
+            updateHandles();
+        }
+
+        function onDragEnd() {
+            isDragging = null;
+            document.removeEventListener('mousemove', onDragMove);
+            document.removeEventListener('touchmove', onDragMove);
+            document.removeEventListener('mouseup', onDragEnd);
+            document.removeEventListener('touchend', onDragEnd);
+        }
+
+        handleStart.addEventListener('mousedown', (e) => onDragStart('start', e));
+        handleStart.addEventListener('touchstart', (e) => onDragStart('start', e), { passive: false });
+        handleEnd.addEventListener('mousedown', (e) => onDragStart('end', e));
+        handleEnd.addEventListener('touchstart', (e) => onDragStart('end', e), { passive: false });
+
+        timeline.addEventListener('click', (e) => {
+            if (e.target === handleStart || e.target === handleEnd) return;
+            const percent = getPercentFromMouse(e);
+            videoPlayer.currentTime = percent * videoDuration;
+        });
+
+        // Manual Input sync
+        inputStart.addEventListener('change', () => {
+            const t = parseTime(inputStart.value);
+            if (t >= 0 && t < endTime) {
+                startTime = t;
+                videoPlayer.currentTime = startTime;
+                updateHandles();
+            } else {
+                inputStart.value = formatTime(startTime);
+            }
+        });
+
+        inputEnd.addEventListener('change', () => {
+            const t = parseTime(inputEnd.value);
+            if (t > startTime && t <= videoDuration) {
+                endTime = t;
+                videoPlayer.currentTime = endTime;
+                updateHandles();
+            } else {
+                inputEnd.value = formatTime(endTime);
+            }
+        });
+
+        // Trim Action
+        btnTrim.addEventListener('click', async () => {
+            if (!currentFile || isProcessing) return;
+
+            isProcessing = true;
+            btnTrim.disabled = true;
+            btnCancel.classList.remove('hidden');
+            btnDownload.style.display = 'none';
+            processingPanel.style.display = 'block';
+            logConsole.textContent = '';
+            progressBar.style.width = '0%';
+            progressPercent.textContent = '0%';
+            
+            const inputName = 'input' + originalFileExt;
+            const outputName = `${originalFileName}_trim.mp4`;
+            
+            try {
+                // Prepare file
+                const fileData = await fetchFileData(currentFile);
+                await writeFS(inputName, fileData);
+
+                const startStr = startTime.toFixed(3);
+                const durationStr = (endTime - startTime).toFixed(3);
+
+                logConsole.textContent += `Attempting stream copy mode...\n`;
+
+                // Try Copy Mode
+                const copyArgs = ['-ss', startStr, '-t', durationStr, '-i', inputName, '-c', 'copy', outputName];
+                let code = await execFFmpeg(copyArgs);
+                
+                let success = false;
+                if (code === 0) {
+                    try {
+                        const outData = await readFS(outputName);
+                        if (outData && outData.length > 0) success = true;
+                    } catch (e) {}
+                }
+
+                if (!success) {
+                    logConsole.textContent += `\nCopy mode failed or unsupported format. Falling back to re-encoding (libx264)...\n`;
+                    
+                    // Fallback to re-encode
+                    const encodeArgs = [
+                        '-ss', startStr, 
+                        '-t', durationStr, 
+                        '-i', inputName, 
+                        '-c:v', 'libx264', 
+                        '-preset', 'ultrafast', 
+                        '-crf', '18', 
+                        '-c:a', 'aac', 
+                        outputName
+                    ];
+                    code = await execFFmpeg(encodeArgs);
+                    
+                    if (code !== 0) {
+                        throw new Error("FFmpeg processing failed during re-encoding.");
+                    }
+                }
+
+                // Read Output
+                const outData = await readFS(outputName);
+                if (!outData || outData.length === 0) throw new Error("Output file is empty.");
+                
+                const blob = new Blob([outData.buffer], { type: 'video/mp4' });
+                
+                if (resultBlobUrl) URL.revokeObjectURL(resultBlobUrl);
+                resultBlobUrl = URL.createObjectURL(blob);
+                
+                logConsole.textContent += `\nSuccess! Processing complete.\n`;
+                
+                // Show Download Button
+                btnDownload.style.display = 'flex';
+                btnCancel.classList.add('hidden');
+                
+                // Auto Download
+                triggerDownload(resultBlobUrl, outputName);
+
+            } catch (error) {
+                logConsole.textContent += `\nERROR: ${error.message}\n`;
+                alert("Processing failed. See logs for details.");
+            } finally {
+                // Cleanup FS
+                unlinkFS(inputName);
+                unlinkFS(outputName);
+                
+                isProcessing = false;
+                btnTrim.disabled = false;
+                btnCancel.classList.add('hidden');
+            }
+        });
+
+        // Cancel
+        btnCancel.addEventListener('click', () => {
+            if (!isProcessing) return;
+            try {
+                if (isFFmpegV12) {
+                    ffmpeg.terminate();
+                } else {
+                    ffmpeg.exit();
+                }
+            } catch(e) {}
+            // Quickest way to clean up aborted webassembly state and restore memory
+            location.reload(); 
+        });
+
+        // Download manually
+        btnDownload.addEventListener('click', () => {
+            if (resultBlobUrl) {
+                triggerDownload(resultBlobUrl, `${originalFileName}_trim.mp4`);
+            }
+        });
+
+        function triggerDownload(url, filename) {
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = filename;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+        }
+
+        // Init on load
+        window.addEventListener('DOMContentLoaded', () => {
+            initFFmpeg();
+        });
+
+    </script>
+</body>
+</html>
