@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>Offline Video Cutter</title>
+<title>Video Cutter + Subtitle + Dubbing</title>
 
 <!-- ======================================================================
      STYLES
@@ -44,7 +44,6 @@
 
   .container{max-width:1100px;margin:0 auto;padding:16px;}
 
-  /* ---------- Glass card ---------- */
   .card{
     background:var(--glass);
     border:1px solid var(--glass-border);
@@ -58,7 +57,6 @@
   }
   @keyframes fadeIn{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
 
-  /* ---------- Header ---------- */
   header{display:flex;align-items:center;gap:14px;padding:18px 4px;}
   .logo{
     width:46px;height:46px;border-radius:14px;
@@ -67,10 +65,9 @@
     font-size:22px;box-shadow:0 4px 18px rgba(59,130,246,0.4);
     flex-shrink:0;
   }
-  header h1{font-size:1.4rem;margin:0;font-weight:700;letter-spacing:.3px;}
-  header p{margin:2px 0 0;color:var(--text-dim);font-size:.85rem;}
+  header h1{font-size:1.25rem;margin:0;font-weight:700;letter-spacing:.3px;}
+  header p{margin:2px 0 0;color:var(--text-dim);font-size:.82rem;}
 
-  /* ---------- Drop zone ---------- */
   .dropzone{
     border:2px dashed var(--glass-border);
     border-radius:var(--radius);
@@ -90,7 +87,6 @@
   .dropzone small{display:block;margin-top:8px;color:var(--text-dim);}
   input[type=file]{display:none;}
 
-  /* ---------- Buttons ---------- */
   button{
     font-family:inherit;
     cursor:pointer;
@@ -120,8 +116,8 @@
   .btn-danger{background:linear-gradient(135deg,#ef4444,#f97316);font-weight:600;}
   .btn-icon{width:40px;height:40px;padding:0;border-radius:50%;justify-content:center;font-size:1rem;}
   .btn-block{width:100%;justify-content:center;padding:14px;font-size:1rem;border-radius:var(--radius-sm);}
+  .btn-sm{padding:7px 12px;font-size:.78rem;}
 
-  /* ---------- Video Player ---------- */
   .player-wrap{position:relative;border-radius:var(--radius-sm);overflow:hidden;background:#000;}
   video{width:100%;display:block;max-height:52vh;background:#000;}
 
@@ -147,7 +143,6 @@
     border-radius:8px;padding:8px 10px;font-size:.85rem;
   }
 
-  /* ---------- Timeline ---------- */
   .timeline-toolbar{display:flex;align-items:center;gap:8px;margin-bottom:10px;flex-wrap:wrap;}
   .timeline-toolbar .spacer{flex:1;}
   .timeline-scroll{overflow-x:auto;overflow-y:hidden;border-radius:var(--radius-sm);padding-bottom:6px;}
@@ -165,9 +160,7 @@
   }
   .thumb-strip img{height:56px;flex:1;object-fit:cover;display:block;}
 
-  .track{
-    position:relative;height:56px;margin-top:4px;
-  }
+  .track{ position:relative;height:56px;margin-top:4px; }
 
   .selection{
     position:absolute;top:0;bottom:0;
@@ -176,10 +169,7 @@
     border-bottom:2px solid var(--accent);
     pointer-events:none;
   }
-  .dim{
-    position:absolute;top:0;bottom:0;background:rgba(0,0,0,0.55);
-    pointer-events:none;
-  }
+  .dim{ position:absolute;top:0;bottom:0;background:rgba(0,0,0,0.55); pointer-events:none; }
 
   .handle{
     position:absolute;top:0;bottom:0;width:16px;
@@ -216,14 +206,9 @@
     display:none;z-index:10;pointer-events:none;
   }
   .frame-preview img{width:120px;height:68px;object-fit:cover;display:block;border-radius:4px;}
-  .frame-preview .fp-time{
-    text-align:center;font-size:.7rem;padding:2px 0;color:var(--text-dim);
-  }
+  .frame-preview .fp-time{ text-align:center;font-size:.7rem;padding:2px 0;color:var(--text-dim); }
 
-  /* ---------- Time badges / inputs ---------- */
-  .trim-grid{
-    display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px;
-  }
+  .trim-grid{ display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px; }
   @media(max-width:560px){.trim-grid{grid-template-columns:1fr;}}
   .time-box{
     background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);
@@ -237,7 +222,6 @@
   .time-box.duration input{color:var(--accent);font-weight:700;}
   .time-box input.invalid{color:var(--danger);}
 
-  /* ---------- Export / progress ---------- */
   .progress-outer{
     height:12px;border-radius:6px;background:rgba(255,255,255,0.08);
     overflow:hidden;margin:12px 0 6px;
@@ -276,50 +260,85 @@
   h2.section-title .n{
     width:22px;height:22px;border-radius:50%;background:var(--accent-grad);
     display:flex;align-items:center;justify-content:center;font-size:.7rem;font-weight:700;
+    flex-shrink:0;
   }
 
   .flex-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;}
+
+  .switch-row{display:flex;align-items:center;justify-content:space-between;gap:12px;}
+  .switch-row .label{font-size:.92rem;font-weight:600;}
+  .switch-row .sub{font-size:.76rem;color:var(--text-dim);margin-top:2px;}
+  .switch{position:relative;width:46px;height:26px;flex-shrink:0;}
+  .switch input{position:absolute;opacity:0;width:100%;height:100%;margin:0;cursor:pointer;z-index:1;}
+  .switch .track-bg{
+    position:absolute;inset:0;background:rgba(255,255,255,0.12);
+    border-radius:14px;transition:background .2s ease;
+  }
+  .switch .thumb{
+    position:absolute;top:3px;left:3px;width:20px;height:20px;border-radius:50%;
+    background:#fff;transition:transform .2s ease;box-shadow:0 2px 6px rgba(0,0,0,0.4);
+  }
+  .switch input:checked ~ .track-bg{background:var(--accent-grad);}
+  .switch input:checked ~ .thumb{transform:translateX(20px);}
+
+  .panel-body{margin-top:16px;}
+  .panel-body.hidden{display:none;}
+
+  .seg{display:flex;background:rgba(255,255,255,0.05);border:1px solid var(--glass-border);border-radius:var(--radius-sm);padding:3px;gap:3px;flex-wrap:wrap;}
+  .seg label{
+    flex:1;min-width:110px;text-align:center;padding:9px 8px;border-radius:8px;
+    font-size:.8rem;cursor:pointer;color:var(--text-dim);transition:all .15s ease;
+  }
+  .seg input{position:absolute;opacity:0;pointer-events:none;}
+  .seg input:checked + label{background:var(--accent-grad);color:#fff;font-weight:600;}
+
+  .file-pick{
+    display:flex;align-items:center;gap:10px;margin-top:12px;
+    background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);
+    border-radius:var(--radius-sm);padding:10px 12px;
+  }
+  .file-pick .fname{flex:1;font-size:.82rem;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+  .hint{font-size:.76rem;color:var(--text-dim);margin-top:8px;line-height:1.5;}
+  .hint b{color:var(--text);}
 </style>
 </head>
 <body>
 
 <div class="container">
 
-  <!-- ================= HEADER ================= -->
   <header>
     <div class="logo">✂️</div>
     <div>
-      <h1>Offline Video Cutter</h1>
-      <p>Trim &amp; export videos locally — 100% offline, no upload, powered by FFmpeg.wasm</p>
+      <h1>Video Cutter + Subtitle + Dubbing</h1>
+      <p>Potong video, ganti/tambah subtitle &amp; audio, ekspor ke MP4 atau MKV — semua diproses di HP kamu.</p>
     </div>
   </header>
 
-  <!-- ================= FFMPEG LOADING CARD ================= -->
   <div class="card" id="ffmpegCard">
     <h2 class="section-title"><span class="n">•</span>Engine</h2>
     <div class="status-line" id="ffmpegStatusLine">
       <span class="dot"></span>
-      <span id="ffmpegStatusText">Loading FFmpeg engine...</span>
+      <span id="ffmpegStatusText">Memuat engine FFmpeg...</span>
     </div>
     <div class="progress-outer"><div class="progress-inner" id="ffmpegProgressBar"></div></div>
     <div class="progress-meta"><span id="ffmpegPercent">0%</span><span id="ffmpegSub"></span></div>
+    <div class="hint">Engine hanya diunduh sekali dari CDN saat pertama kali dibuka (butuh internet), lalu di-cache browser. Setelah engine siap, semua proses potong/subtitle/dubbing berjalan lokal di perangkatmu — video tidak diunggah ke mana pun.</div>
+    <div class="log-box hidden" id="engineLogBox"></div>
+    <button class="btn btn-sm hidden" id="retryEngineBtn" style="margin-top:10px;">🔄 Coba Muat Ulang Engine</button>
   </div>
 
-  <!-- ================= DROPZONE ================= -->
   <div class="card" id="dropCard">
-    <h2 class="section-title"><span class="n">1</span>Select Video</h2>
+    <h2 class="section-title"><span class="n">1</span>Pilih Video</h2>
     <div class="dropzone" id="dropzone">
       <div class="icon">🎬</div>
-      <div><strong>Tap to browse</strong> or drag &amp; drop a video file here</div>
-      <small>Supported: MP4, MOV, MKV, AVI, WEBM, M4V</small>
+      <div><strong>Tap untuk pilih file</strong> atau drag &amp; drop video di sini</div>
+      <small>Didukung: MP4, MOV, MKV, AVI, WEBM, M4V</small>
       <input type="file" id="fileInput" accept="video/mp4,video/quicktime,video/x-matroska,video/x-msvideo,video/webm,.mp4,.mov,.mkv,.avi,.webm,.m4v">
     </div>
   </div>
 
-  <!-- ================= EDITOR (hidden until file loaded) ================= -->
   <div id="editorSection" class="hidden">
 
-    <!-- Player -->
     <div class="card">
       <h2 class="section-title"><span class="n">2</span>Preview</h2>
       <div class="player-wrap">
@@ -343,7 +362,6 @@
       </div>
     </div>
 
-    <!-- Timeline -->
     <div class="card">
       <h2 class="section-title"><span class="n">3</span>Timeline</h2>
       <div class="timeline-toolbar">
@@ -373,33 +391,123 @@
         <div class="fp-time" id="framePreviewTime">00:00:00.000</div>
       </div>
 
-      <!-- Manual time inputs -->
       <div class="trim-grid">
         <div class="time-box">
-          <label>Start Time</label>
+          <label>Waktu Mulai</label>
           <input type="text" id="startInput" value="00:00:00.000" inputmode="numeric">
         </div>
         <div class="time-box">
-          <label>End Time</label>
+          <label>Waktu Akhir</label>
           <input type="text" id="endInput" value="00:00:00.000" inputmode="numeric">
         </div>
         <div class="time-box duration">
-          <label>Duration</label>
+          <label>Durasi</label>
           <input type="text" id="durationInput" value="00:00:00.000" readonly>
         </div>
       </div>
     </div>
 
-    <!-- Export -->
     <div class="card">
-      <h2 class="section-title"><span class="n">4</span>Export</h2>
+      <h2 class="section-title"><span class="n">4</span>Subtitle</h2>
+      <div class="switch-row">
+        <div>
+          <div class="label">Tambah / Ganti Subtitle</div>
+          <div class="sub">Subtitle asli di video (jika ada) otomatis diganti dengan yang kamu unggah.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="subEnable">
+          <span class="track-bg"></span><span class="thumb"></span>
+        </label>
+      </div>
+
+      <div class="panel-body hidden" id="subPanel">
+        <div class="file-pick" id="subFilePick">
+          <button class="btn btn-sm" id="subFileBtn">📄 Pilih File Subtitle</button>
+          <span class="fname" id="subFileName">Belum ada file (.srt, .vtt, .ass)</span>
+          <input type="file" id="subFile" accept=".srt,.vtt,.ass,.ssa">
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="seg" id="subModeSeg">
+            <input type="radio" name="subMode" id="subModeBurn" value="burn" checked>
+            <label for="subModeBurn">🔥 Tempel Permanen (Hardsub)</label>
+            <input type="radio" name="subMode" id="subModeSoft" value="soft">
+            <label for="subModeSoft">🗂️ Track Terpisah (Softsub)</label>
+          </div>
+        </div>
+        <div class="hint">
+          <b>Hardsub</b>: subtitle "dibakar" ke gambar video, selalu terlihat di semua pemutar, tapi video wajib di-render ulang (lebih lama) dan tidak bisa dimatikan.<br>
+          <b>Softsub</b>: subtitle jadi track terpisah yang bisa dinyalakan/dimatikan pemutar video (mis. VLC/MX Player). Lebih cepat diproses. Disarankan pakai output <b>MKV</b> untuk kompatibilitas terbaik.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="n">5</span>Dubbing / Ganti Audio</h2>
+      <div class="switch-row">
+        <div>
+          <div class="label">Tambah / Ganti Audio</div>
+          <div class="sub">Unggah file audio (dubbing, VO, musik) untuk mengganti, menambah, atau mencampur audio.</div>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="dubEnable">
+          <span class="track-bg"></span><span class="thumb"></span>
+        </label>
+      </div>
+
+      <div class="panel-body hidden" id="dubPanel">
+        <div class="file-pick" id="dubFilePick">
+          <button class="btn btn-sm" id="dubFileBtn">🎵 Pilih File Audio</button>
+          <span class="fname" id="dubFileName">Belum ada file (mp3, wav, aac, m4a, ogg)</span>
+          <input type="file" id="dubFile" accept="audio/*,.mp3,.wav,.aac,.m4a,.ogg,.flac">
+        </div>
+
+        <div style="margin-top:14px;">
+          <div class="seg" id="dubModeSeg">
+            <input type="radio" name="dubMode" id="dubModeReplace" value="replace" checked>
+            <label for="dubModeReplace">🔁 Ganti Total</label>
+            <input type="radio" name="dubMode" id="dubModeAdd" value="add">
+            <label for="dubModeAdd">➕ Tambah Track</label>
+            <input type="radio" name="dubMode" id="dubModeMix" value="mix">
+            <label for="dubModeMix">🎚️ Campur (Mix)</label>
+          </div>
+        </div>
+
+        <div id="mixVolWrap" class="hidden" style="margin-top:14px;">
+          <div class="time-box">
+            <label>Volume Audio Baru: <span id="mixVolLabel">50%</span></label>
+            <input type="range" id="mixVolSlider" min="0" max="100" step="5" value="50" style="width:100%;margin-top:8px;">
+          </div>
+        </div>
+
+        <div class="hint">
+          <b>Ganti Total</b>: audio asli dibuang, diganti audio baru.<br>
+          <b>Tambah Track</b>: audio asli tetap ada + audio baru jadi track ke-2 (bisa dipilih di pemutar, cocok untuk dubbing multi-bahasa). Disarankan output <b>MKV</b>.<br>
+          <b>Campur (Mix)</b>: audio asli dan audio baru digabung jadi satu track sesuai volume yang diatur.
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="n">6</span>Format Output</h2>
+      <div class="seg" id="outFormatSeg">
+        <input type="radio" name="outFormat" id="outFormatMp4" value="mp4" checked>
+        <label for="outFormatMp4">MP4</label>
+        <input type="radio" name="outFormat" id="outFormatMkv" value="mkv">
+        <label for="outFormatMkv">MKV</label>
+      </div>
+      <div class="hint">Pakai <b>MKV</b> kalau menggunakan softsub atau menambah track audio — MKV paling fleksibel untuk banyak track subtitle/audio. Pakai <b>MP4</b> untuk kompatibilitas paling luas (medsos, WhatsApp, dll).</div>
+    </div>
+
+    <div class="card">
+      <h2 class="section-title"><span class="n">7</span>Ekspor</h2>
       <div class="flex-row">
-        <button class="btn btn-primary btn-block" id="cutBtn">✂️ Cut Video</button>
-        <button class="btn btn-danger hidden" id="cancelBtn">Cancel</button>
+        <button class="btn btn-primary btn-block" id="cutBtn">✂️ Proses Video</button>
+        <button class="btn btn-danger hidden" id="cancelBtn">Batalkan</button>
       </div>
 
       <div id="exportProgressWrap" class="hidden" style="margin-top:16px;">
-        <div class="status-line"><span class="dot"></span><span id="exportStatusText">Processing...</span></div>
+        <div class="status-line"><span class="dot"></span><span id="exportStatusText">Memproses...</span></div>
         <div class="progress-outer"><div class="progress-inner" id="exportProgressBar"></div></div>
         <div class="progress-meta">
           <span id="exportPercent">0%</span>
@@ -410,50 +518,31 @@
       </div>
 
       <div id="downloadWrap" class="hidden" style="margin-top:16px;">
-        <a id="downloadLink" class="btn btn-primary btn-block" style="text-decoration:none;text-align:center;" download>⬇️ Download Result</a>
+        <a id="downloadLink" class="btn btn-primary btn-block" style="text-decoration:none;text-align:center;" download>⬇️ Unduh Hasil</a>
       </div>
     </div>
   </div>
 
-  <footer>Offline Video Cutter — runs entirely in your browser. No files ever leave your device.</footer>
+  <footer>Video Cutter — berjalan di browser kamu. Video tidak pernah diunggah ke server manapun.</footer>
 </div>
 
-<!-- ======================================================================
-     LOCAL FFMPEG (no CDN)
-====================================================================== -->
-<script src="./ffmpeg/ffmpeg.js"></script>
+<script src="https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd/ffmpeg.js"></script>
+<script src="https://unpkg.com/@ffmpeg/util@0.12.1/dist/umd/index.js"></script>
 
-<!-- ======================================================================
-     APPLICATION SCRIPT
-====================================================================== -->
 <script>
 (function(){
   "use strict";
 
-  /* ============================================================
-     STATE
-  ============================================================ */
   const state = {
-    file:null,
-    fileName:"",
-    fileExt:"mp4",
-    duration:0,
-    trimStart:0,
-    trimEnd:0,
-    zoom:1,          // pixels-per-second multiplier baseline
-    baseWidth:0,      // timeline width at zoom = 1 (fit width)
-    dragging:null,    // 'start' | 'end' | 'playhead' | null
-    thumbnails:[],
-    ffmpegLoaded:false,
-    ffmpeg:null,
-    running:false,
-    cancelRequested:false,
-    outputExt:"mp4"
+    file:null, fileName:"", fileExt:"mp4",
+    duration:0, trimStart:0, trimEnd:0,
+    zoom:1, dragging:null, thumbnails:[],
+    ffmpegLoaded:false, ffmpeg:null, running:false, cancelRequested:false,
+    outputFormat:'mp4',
+    sub:{ enabled:false, file:null, ext:'srt', mode:'burn' },
+    dub:{ enabled:false, file:null, ext:'mp3', mode:'replace', mixVolume:0.5 }
   };
 
-  /* ============================================================
-     DOM SHORTCUTS
-  ============================================================ */
   const $ = (id)=>document.getElementById(id);
   const video = $('video');
   const dropzone = $('dropzone');
@@ -492,11 +581,6 @@
   const downloadWrap = $('downloadWrap');
   const downloadLink = $('downloadLink');
 
-  /* ============================================================
-     UTILITIES
-  ============================================================ */
-
-  // Format seconds -> HH:MM:SS.mmm
   function formatTime(sec){
     if(!isFinite(sec) || sec < 0) sec = 0;
     const h = Math.floor(sec/3600);
@@ -507,7 +591,6 @@
     return `${pad(h)}:${pad(m)}:${pad(s)}.${pad(ms,3)}`;
   }
 
-  // Parse HH:MM:SS.mmm -> seconds. Returns null if invalid.
   function parseTime(str){
     if(typeof str !== 'string') return null;
     const m = str.trim().match(/^(\d{1,2}):([0-5]?\d):([0-5]?\d)(?:\.(\d{1,3}))?$/);
@@ -539,10 +622,6 @@
     logBox.scrollTop = logBox.scrollHeight;
   }
 
-  /* ============================================================
-     FILE LOADING
-  ============================================================ */
-
   const ALLOWED_EXT = ['mp4','mov','mkv','avi','webm','m4v'];
 
   dropzone.addEventListener('click', ()=> fileInput.click());
@@ -560,7 +639,7 @@
   function handleFile(file){
     const ext = (file.name.split('.').pop() || '').toLowerCase();
     if(!ALLOWED_EXT.includes(ext)){
-      toast('Unsupported file type: .' + ext, 'error');
+      toast('Format file tidak didukung: .' + ext, 'error');
       return;
     }
     resetEditor();
@@ -574,7 +653,7 @@
 
     video.addEventListener('loadedmetadata', onVideoMetaLoaded, {once:true});
     video.addEventListener('error', ()=>{
-      toast('Corrupted or unreadable video file.', 'error');
+      toast('File video rusak atau tidak bisa dibaca.', 'error');
     }, {once:true});
   }
 
@@ -592,7 +671,7 @@
   function onVideoMetaLoaded(){
     state.duration = video.duration || 0;
     if(!isFinite(state.duration) || state.duration <= 0){
-      toast('Could not read video duration. File may be corrupted.', 'error');
+      toast('Tidak bisa membaca durasi video. File mungkin rusak.', 'error');
       return;
     }
     state.trimStart = 0;
@@ -607,9 +686,6 @@
     fitZoom();
   }
 
-  /* ============================================================
-     PLAYER CONTROLS
-  ============================================================ */
   const playBtn = $('playBtn');
   const stopBtn = $('stopBtn');
   const muteBtn = $('muteBtn');
@@ -649,7 +725,6 @@
     else if(video.webkitRequestFullscreen) video.webkitRequestFullscreen();
   });
 
-  // Keep playhead synced during playback; loop within trim range
   video.addEventListener('timeupdate', ()=>{
     if(!state.dragging){
       movePlayheadTo(video.currentTime);
@@ -661,12 +736,7 @@
     }
   });
 
-  /* ============================================================
-     TIMELINE: RULER + THUMBNAILS
-  ============================================================ */
-
   function timelineWidth(){
-    // Ensure a sane minimum width so short clips are still usable
     const scrollW = timelineScroll.clientWidth || 600;
     const w = Math.max(scrollW, scrollW * state.zoom);
     return w;
@@ -690,10 +760,8 @@
     applyTimelineWidth();
     ruler.innerHTML = '';
     const w = timelineWidth();
-    // choose a step so labels don't overlap (~70px min gap)
     const approxLabels = Math.max(4, Math.floor(w / 80));
     let step = state.duration / approxLabels;
-    // round step to a "nice" number of seconds
     const niceSteps = [0.1,0.2,0.5,1,2,5,10,15,30,60,120,300,600,900,1800,3600];
     step = niceSteps.find(n => n >= step) || niceSteps[niceSteps.length-1];
 
@@ -703,7 +771,6 @@
       el.textContent = formatTime(t).slice(0, step < 1 ? 12 : (step < 60 ? 8 : 8));
       ruler.appendChild(el);
     }
-    // final marker at end
     const endEl = document.createElement('span');
     endEl.style.left = Math.max(0, secToPx(state.duration)-40) + 'px';
     endEl.textContent = formatTime(state.duration).slice(0,8);
@@ -716,7 +783,6 @@
     const w = timelineScroll.clientWidth || 600;
     const thumbW = Math.max(30, Math.floor(w / count));
 
-    // Off-screen canvas + a dedicated video element for capture (keeps main preview undisturbed)
     const capVideo = document.createElement('video');
     capVideo.src = video.src;
     capVideo.muted = true;
@@ -740,9 +806,7 @@
         img.src = dataUrl;
         img.style.flex = '1 1 ' + thumbW + 'px';
         thumbStrip.appendChild(img);
-      }catch(err){
-        // Skip failed frame silently
-      }
+      }catch(err){ /* skip */ }
     }
   }
 
@@ -755,10 +819,6 @@
       setTimeout(()=>{ vidEl.removeEventListener('seeked', onSeeked); resolve(); }, 1500);
     });
   }
-
-  /* ============================================================
-     TIMELINE: SELECTION / HANDLES / PLAYHEAD
-  ============================================================ */
 
   function updateHandlesFromState(){
     const startPx = secToPx(state.trimStart);
@@ -787,7 +847,6 @@
     endInput.classList.remove('invalid');
   }
 
-  // ---- Pointer-based dragging for handles & playhead ----
   function trackRect(){ return track.getBoundingClientRect(); }
 
   function clientXFromEvent(e){
@@ -851,7 +910,6 @@
   playheadHit.addEventListener('mousedown', beginDrag('playhead'));
   playheadHit.addEventListener('touchstart', beginDrag('playhead'), {passive:false});
 
-  // Click on track (not on handles) seeks playhead
   track.addEventListener('mousedown', (e)=>{
     if(e.target === handleStart || e.target === handleEnd || e.target === playheadHit) return;
     const rect = trackRect();
@@ -864,7 +922,6 @@
     framePreview.style.display = 'block';
     framePreview.style.left = px + 'px';
     framePreviewTime.textContent = formatTime(t);
-    // Find nearest cached thumbnail for a fast approximate preview
     if(state.thumbnails.length){
       let nearest = state.thumbnails[0];
       let best = Infinity;
@@ -877,14 +934,11 @@
   }
   function hideFramePreview(){ framePreview.style.display = 'none'; }
 
-  /* ============================================================
-     MANUAL TIME INPUT VALIDATION
-  ============================================================ */
   function commitStartInput(){
     const val = parseTime(startInput.value);
     if(val === null || val < 0 || val >= state.trimEnd || val > state.duration){
       startInput.classList.add('invalid');
-      toast('Invalid start time', 'error');
+      toast('Waktu mulai tidak valid', 'error');
       startInput.value = formatTime(state.trimStart);
       return;
     }
@@ -897,7 +951,7 @@
     const val = parseTime(endInput.value);
     if(val === null || val <= state.trimStart || val > state.duration){
       endInput.classList.add('invalid');
-      toast('Invalid end time', 'error');
+      toast('Waktu akhir tidak valid', 'error');
       endInput.value = formatTime(state.trimEnd);
       return;
     }
@@ -909,9 +963,6 @@
   startInput.addEventListener('change', commitStartInput);
   endInput.addEventListener('change', commitEndInput);
 
-  /* ============================================================
-     ZOOM CONTROLS
-  ============================================================ */
   const zoomInBtn = $('zoomInBtn');
   const zoomOutBtn = $('zoomOutBtn');
   const zoomFitBtn = $('zoomFitBtn');
@@ -935,77 +986,253 @@
     if(state.duration){ applyTimelineWidth(); buildRuler(); updateHandlesFromState(); movePlayheadTo(video.currentTime||0); }
   });
 
-  /* ============================================================
-     FFMPEG SETUP  (loaded once, reused)
-  ============================================================ */
+  const subEnable = $('subEnable');
+  const subPanel = $('subPanel');
+  const subFileBtn = $('subFileBtn');
+  const subFile = $('subFile');
+  const subFileName = $('subFileName');
+
+  subEnable.addEventListener('change', ()=>{
+    state.sub.enabled = subEnable.checked;
+    subPanel.classList.toggle('hidden', !state.sub.enabled);
+  });
+  subFileBtn.addEventListener('click', ()=> subFile.click());
+  subFile.addEventListener('change', ()=>{
+    const f = subFile.files && subFile.files[0];
+    if(!f) return;
+    const ext = (f.name.split('.').pop()||'').toLowerCase();
+    if(!['srt','vtt','ass','ssa'].includes(ext)){
+      toast('Format subtitle tidak didukung: .' + ext, 'error');
+      subFile.value = '';
+      return;
+    }
+    state.sub.file = f;
+    state.sub.ext = ext;
+    subFileName.textContent = f.name;
+  });
+  document.querySelectorAll('input[name="subMode"]').forEach(r=>{
+    r.addEventListener('change', ()=>{ state.sub.mode = document.querySelector('input[name="subMode"]:checked').value; });
+  });
+
+  const dubEnable = $('dubEnable');
+  const dubPanel = $('dubPanel');
+  const dubFileBtn = $('dubFileBtn');
+  const dubFile = $('dubFile');
+  const dubFileName = $('dubFileName');
+  const mixVolWrap = $('mixVolWrap');
+  const mixVolSlider = $('mixVolSlider');
+  const mixVolLabel = $('mixVolLabel');
+
+  dubEnable.addEventListener('change', ()=>{
+    state.dub.enabled = dubEnable.checked;
+    dubPanel.classList.toggle('hidden', !state.dub.enabled);
+  });
+  dubFileBtn.addEventListener('click', ()=> dubFile.click());
+  dubFile.addEventListener('change', ()=>{
+    const f = dubFile.files && dubFile.files[0];
+    if(!f) return;
+    const ext = (f.name.split('.').pop()||'').toLowerCase();
+    state.dub.file = f;
+    state.dub.ext = ext || 'mp3';
+    dubFileName.textContent = f.name;
+  });
+  document.querySelectorAll('input[name="dubMode"]').forEach(r=>{
+    r.addEventListener('change', ()=>{
+      state.dub.mode = document.querySelector('input[name="dubMode"]:checked').value;
+      mixVolWrap.classList.toggle('hidden', state.dub.mode !== 'mix');
+    });
+  });
+  mixVolSlider.addEventListener('input', ()=>{
+    const pct = parseInt(mixVolSlider.value,10);
+    mixVolLabel.textContent = pct + '%';
+    state.dub.mixVolume = pct/100;
+  });
+
+  document.querySelectorAll('input[name="outFormat"]').forEach(r=>{
+    r.addEventListener('change', ()=>{ state.outputFormat = document.querySelector('input[name="outFormat"]:checked').value; });
+  });
+
   const ffmpegStatusText = $('ffmpegStatusText');
   const ffmpegProgressBar = $('ffmpegProgressBar');
   const ffmpegPercent = $('ffmpegPercent');
   const ffmpegSub = $('ffmpegSub');
   const ffmpegCard = $('ffmpegCard');
   const ffmpegStatusLine = $('ffmpegStatusLine');
+  const retryEngineBtn = $('retryEngineBtn');
+  const engineLogBox = $('engineLogBox');
 
-  async function initFFmpeg(){
-    try{
-      if(typeof FFmpeg === 'undefined'){
-        throw new Error('FFmpeg library script not found (./ffmpeg/ffmpeg.js).');
-      }
-      const { createFFmpeg } = FFmpeg;
-      state.ffmpeg = createFFmpeg({
-        log:false,
-        corePath: './ffmpeg/ffmpeg-core.js',
-        progress: ({ratio})=>{
-          if(state.running && ratio >= 0 && ratio <= 1){
-            updateExportProgress(ratio);
-          }
-        }
-      });
-      state.ffmpeg.setLogger(({type, message})=>{
-        if(message) log(message);
-      });
-
-      ffmpegStatusText.textContent = 'Loading FFmpeg core (first time only)...';
-      // Simulated determinate progress since ffmpeg.wasm load has no native progress event
-      let fakeProgress = 0;
-      const fakeTimer = setInterval(()=>{
-        fakeProgress = Math.min(fakeProgress + Math.random()*8, 92);
-        setFfmpegBar(fakeProgress);
-      }, 220);
-
-      await state.ffmpeg.load();
-
-      clearInterval(fakeTimer);
-      setFfmpegBar(100);
-      state.ffmpegLoaded = true;
-      ffmpegStatusText.textContent = 'FFmpeg ready';
-      ffmpegStatusLine.querySelector('.dot').style.background = 'var(--success)';
-      ffmpegStatusLine.querySelector('.dot').style.animation = 'none';
-      setTimeout(()=>{ ffmpegCard.style.opacity = '0.55'; }, 800);
-      cutBtn.disabled = false;
-    }catch(err){
-      console.error(err);
-      ffmpegStatusText.textContent = 'Failed to load FFmpeg engine';
-      ffmpegSub.textContent = err.message || 'Unknown error';
-      ffmpegStatusLine.querySelector('.dot').style.background = 'var(--danger)';
-      toast('FFmpeg failed to load. Ensure /ffmpeg/ files are present next to index.html.', 'error');
-      cutBtn.disabled = true;
-    }
+  function engineLog(line){
+    engineLogBox.classList.remove('hidden');
+    engineLogBox.textContent += line + "\n";
+    engineLogBox.scrollTop = engineLogBox.scrollHeight;
   }
+
+  // Two CDN mirrors, tried in order. If unpkg is slow/blocked/unreachable
+  // from the device, we automatically fall back to jsdelivr instead of
+  // hanging forever on one host.
+  const CDN_CANDIDATES = [
+    {
+      name:'unpkg',
+      core:'https://unpkg.com/@ffmpeg/core@0.12.6/dist/esm',
+      ffmpeg:'https://unpkg.com/@ffmpeg/ffmpeg@0.12.10/dist/umd'
+    },
+    {
+      name:'jsdelivr',
+      core:'https://cdn.jsdelivr.net/npm/@ffmpeg/core@0.12.6/dist/esm',
+      ffmpeg:'https://cdn.jsdelivr.net/npm/@ffmpeg/ffmpeg@0.12.10/dist/umd'
+    }
+  ];
+  const FETCH_TIMEOUT_MS = 45000;
 
   function setFfmpegBar(pct){
     ffmpegProgressBar.style.width = pct + '%';
     ffmpegPercent.textContent = Math.round(pct) + '%';
   }
 
-  /* ============================================================
-     EXPORT / CUT LOGIC
-  ============================================================ */
-  cutBtn.disabled = true; // enabled once ffmpeg is ready
+  function fmtBytes(n){
+    if(!n && n !== 0) return '';
+    if(n < 1024*1024) return Math.round(n/1024) + ' KB';
+    return (n/1024/1024).toFixed(1) + ' MB';
+  }
+
+  // Fetches a URL with a timeout and (when the server sends
+  // Content-Length) real byte-based progress, then returns a same-origin
+  // blob: URL for it. Throws a descriptive Error on any failure (HTTP
+  // status, network error, or timeout) instead of swallowing it.
+  async function fetchAsBlobURL(url, mime, label){
+    ffmpegStatusText.textContent = label;
+    ffmpegSub.textContent = url;
+    const controller = new AbortController();
+    const timer = setTimeout(()=> controller.abort(), FETCH_TIMEOUT_MS);
+    let resp;
+    try{
+      resp = await fetch(url, { signal: controller.signal });
+    }catch(e){
+      clearTimeout(timer);
+      if(e && e.name === 'AbortError'){
+        throw new Error(`Timeout mengunduh ${label} (>${FETCH_TIMEOUT_MS/1000}s). Cek koneksi internet / coba WiFi. URL: ${url}`);
+      }
+      throw new Error(`Gagal fetch ${label}: ${(e && e.message) || e}. URL: ${url}`);
+    }
+    clearTimeout(timer);
+    if(!resp.ok){
+      throw new Error(`HTTP ${resp.status} ${resp.statusText} saat mengunduh ${label}. URL: ${url}`);
+    }
+    const total = parseInt(resp.headers.get('content-length')||'0',10);
+    let blob;
+    if(resp.body && resp.body.getReader){
+      const reader = resp.body.getReader();
+      const chunks = [];
+      let received = 0;
+      while(true){
+        let step;
+        try{ step = await reader.read(); }
+        catch(e){ throw new Error(`Koneksi terputus saat mengunduh ${label}: ${(e&&e.message)||e}`); }
+        if(step.done) break;
+        chunks.push(step.value);
+        received += step.value.length;
+        if(total){
+          setFfmpegBar(Math.min(99, (received/total)*100));
+          ffmpegSub.textContent = `${label} — ${fmtBytes(received)} / ${fmtBytes(total)}`;
+        } else {
+          ffmpegSub.textContent = `${label} — ${fmtBytes(received)}`;
+        }
+      }
+      blob = new Blob(chunks, {type:mime});
+    } else {
+      const buf = await resp.arrayBuffer();
+      blob = new Blob([buf], {type:mime});
+    }
+    if(!blob.size){
+      throw new Error(`File ${label} kosong (0 byte). URL: ${url}`);
+    }
+    return URL.createObjectURL(blob);
+  }
+
+  async function loadFromCandidate(cand){
+    ffmpegStatusText.textContent = `Menghubungi ${cand.name}...`;
+    const coreURL = await fetchAsBlobURL(`${cand.core}/ffmpeg-core.js`, 'text/javascript', `Mengunduh core engine (${cand.name})`);
+    const wasmURL = await fetchAsBlobURL(`${cand.core}/ffmpeg-core.wasm`, 'application/wasm', `Mengunduh core wasm ~25MB (${cand.name})`);
+    // The ffmpeg.js UMD bundle itself spawns an internal Worker (chunk
+    // "814.ffmpeg.js") pointing back at the CDN host. Browsers refuse to
+    // construct a Worker from a cross-origin script URL, which is exactly
+    // the "Failed to construct 'Worker'" error. Converting that chunk to
+    // a same-origin blob: URL (classWorkerURL, supported since
+    // @ffmpeg/ffmpeg 0.12.9) fixes it, same trick as coreURL/wasmURL above.
+    const classWorkerURL = await fetchAsBlobURL(`${cand.ffmpeg}/814.ffmpeg.js`, 'text/javascript', `Mengunduh worker (${cand.name})`);
+    ffmpegStatusText.textContent = `Menginisialisasi mesin (${cand.name})...`;
+    await state.ffmpeg.load({ coreURL, wasmURL, classWorkerURL });
+  }
+
+  async function initFFmpeg(){
+    retryEngineBtn.classList.add('hidden');
+    ffmpegStatusLine.querySelector('.dot').style.background = 'var(--accent)';
+    ffmpegStatusLine.querySelector('.dot').style.animation = 'pulse 1.2s infinite';
+    ffmpegSub.textContent = '';
+    engineLogBox.textContent = '';
+    engineLogBox.classList.add('hidden');
+    setFfmpegBar(0);
+    const attemptErrors = [];
+    try{
+      if(typeof FFmpegWASM === 'undefined' || typeof FFmpegUtil === 'undefined'){
+        throw new Error('Library FFmpeg dari CDN tidak termuat sama sekali. Cek koneksi internet, atau CDN diblokir oleh jaringan/DNS/firewall.');
+      }
+      const { FFmpeg } = FFmpegWASM;
+      const { fetchFile } = FFmpegUtil;
+      window.__fetchFile = fetchFile;
+
+      let loaded = false;
+      for(const cand of CDN_CANDIDATES){
+        state.ffmpeg = new FFmpeg();
+        state.ffmpeg.on('log', ({message})=>{ if(message) log(message); });
+        state.ffmpeg.on('progress', ({progress})=>{
+          if(state.running && progress >= 0 && progress <= 1){
+            updateExportProgress(progress);
+          }
+        });
+        try{
+          await loadFromCandidate(cand);
+          loaded = true;
+          break;
+        }catch(e){
+          const msg = (e && e.message) ? e.message : String(e);
+          attemptErrors.push(`[${cand.name}] ${msg}`);
+          engineLog('[gagal via ' + cand.name + '] ' + msg);
+          try{ state.ffmpeg.terminate(); }catch(_e){}
+        }
+      }
+      if(!loaded){
+        throw new Error(attemptErrors.join(' | ') || 'Semua CDN gagal dimuat.');
+      }
+
+      setFfmpegBar(100);
+      state.ffmpegLoaded = true;
+      ffmpegStatusText.textContent = 'FFmpeg siap';
+      ffmpegSub.textContent = '';
+      ffmpegStatusLine.querySelector('.dot').style.background = 'var(--success)';
+      ffmpegStatusLine.querySelector('.dot').style.animation = 'none';
+      setTimeout(()=>{ ffmpegCard.style.opacity = '0.55'; }, 800);
+      cutBtn.disabled = false;
+    }catch(err){
+      console.error(err);
+      const detail = (err && (err.stack || err.message)) ? (err.message || String(err)) : String(err);
+      ffmpegStatusText.textContent = 'Gagal memuat engine FFmpeg';
+      ffmpegSub.textContent = detail;
+      engineLog('[GAGAL TOTAL] ' + detail);
+      ffmpegStatusLine.querySelector('.dot').style.background = 'var(--danger)';
+      ffmpegStatusLine.querySelector('.dot').style.animation = 'none';
+      toast('Gagal memuat engine. Lihat detail error di kartu Engine.', 'error');
+      cutBtn.disabled = true;
+      retryEngineBtn.classList.remove('hidden');
+    }
+  }
+  retryEngineBtn.addEventListener('click', initFFmpeg);
+
+  cutBtn.disabled = true;
   cutBtn.addEventListener('click', startExport);
   cancelBtn.addEventListener('click', cancelExport);
 
   let exportStartTime = 0;
-  let exportTimer = null;
 
   function updateExportProgress(ratio){
     const pct = Math.min(100, Math.max(0, ratio*100));
@@ -1021,14 +1248,78 @@
     }
   }
 
+  function buildArgs({ inputName, subName, dubName, outputName, forceReencode }){
+    const startStr = formatTime(state.trimStart);
+    const endStr = formatTime(state.trimEnd);
+    const args = ['-ss', startStr, '-to', endStr, '-i', inputName];
+
+    let nextIdx = 1;
+    let subIdx = null, dubIdx = null;
+    const hasSoftSub = !!subName && state.sub.mode === 'soft';
+    const hasBurnSub = !!subName && state.sub.mode === 'burn';
+    const hasDub = !!dubName;
+
+    if(hasSoftSub){ args.push('-i', subName); subIdx = nextIdx++; }
+    if(hasDub){ args.push('-i', dubName); dubIdx = nextIdx++; }
+
+    args.push('-map', '0:v:0');
+    if(hasBurnSub){
+      args.push('-vf', `subtitles=${subName}`);
+    }
+
+    if(hasDub && state.dub.mode === 'mix'){
+      const vol2 = typeof state.dub.mixVolume === 'number' ? state.dub.mixVolume : 0.5;
+      const vol1 = 1 - vol2;
+      const fc = `[0:a:0]volume=${vol1.toFixed(2)}[a0];[${dubIdx}:a:0]volume=${vol2.toFixed(2)}[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0[aout]`;
+      args.push('-filter_complex', fc, '-map', '[aout]');
+    } else if(hasDub && state.dub.mode === 'replace'){
+      args.push('-map', `${dubIdx}:a:0`);
+    } else if(hasDub && state.dub.mode === 'add'){
+      args.push('-map', '0:a:0?', '-map', `${dubIdx}:a:0`);
+    } else {
+      args.push('-map', '0:a:0?');
+    }
+
+    if(hasSoftSub){
+      args.push('-map', `${subIdx}:0`);
+    }
+
+    const needVideoReencode = forceReencode || hasBurnSub;
+    args.push('-c:v', needVideoReencode ? 'libx264' : 'copy');
+    if(needVideoReencode){ args.push('-preset','veryfast','-crf','23'); }
+
+    const needAudioReencode = forceReencode || (hasDub && ['mix','replace','add'].includes(state.dub.mode));
+    args.push('-c:a', needAudioReencode ? 'aac' : 'copy');
+    if(needAudioReencode){ args.push('-b:a','192k'); }
+
+    if(hasSoftSub){
+      if(state.outputFormat === 'mkv'){
+        args.push('-c:s', ['ass','ssa'].includes(state.sub.ext) ? 'copy' : 'srt');
+      } else {
+        args.push('-c:s', 'mov_text');
+      }
+    }
+
+    args.push('-avoid_negative_ts', 'make_zero');
+    args.push(outputName);
+    return args;
+  }
+
   async function startExport(){
-    if(!state.ffmpegLoaded){ toast('FFmpeg is not ready yet.', 'error'); return; }
+    if(!state.ffmpegLoaded){ toast('Engine FFmpeg belum siap.', 'error'); return; }
     if(state.running) return;
 
-    // Validate range
     const dur = state.trimEnd - state.trimStart;
     if(!(dur > 0) || state.trimStart < 0 || state.trimEnd > state.duration){
-      toast('Invalid trim range.', 'error');
+      toast('Rentang potong tidak valid.', 'error');
+      return;
+    }
+    if(state.sub.enabled && !state.sub.file){
+      toast('Aktifkan subtitle tapi belum pilih file subtitle.', 'error');
+      return;
+    }
+    if(state.dub.enabled && !state.dub.file){
+      toast('Aktifkan dubbing tapi belum pilih file audio.', 'error');
       return;
     }
 
@@ -1039,96 +1330,89 @@
     downloadWrap.classList.add('hidden');
     exportProgressWrap.classList.remove('hidden');
     logBox.textContent = '';
-    exportStatusText.textContent = 'Preparing...';
+    exportStatusText.textContent = 'Menyiapkan...';
     exportProgressBar.style.width = '0%';
     exportPercent.textContent = '0%';
     exportStartTime = Date.now();
 
-    const { fetchFile } = FFmpeg;
+    const fetchFile = window.__fetchFile;
     const inputName = 'input.' + state.fileExt;
-    const outputName = 'output.mp4';
+    const outExt = state.outputFormat === 'mkv' ? 'mkv' : 'mp4';
+    const outputName = 'output.' + outExt;
+    let subName = null, dubName = null;
 
     try{
-      exportStatusText.textContent = 'Loading file into memory...';
-      const data = await fetchFile(state.file);
-      state.ffmpeg.FS('writeFile', inputName, data);
+      exportStatusText.textContent = 'Memuat file ke memori...';
+      await state.ffmpeg.writeFile(inputName, await fetchFile(state.file));
 
-      const startStr = formatTime(state.trimStart);
-      const endStr = formatTime(state.trimEnd);
+      if(state.sub.enabled && state.sub.file){
+        subName = 'sub.' + state.sub.ext;
+        await state.ffmpeg.writeFile(subName, await fetchFile(state.sub.file));
+      }
+      if(state.dub.enabled && state.dub.file){
+        dubName = 'dub.' + state.dub.ext;
+        await state.ffmpeg.writeFile(dubName, await fetchFile(state.dub.file));
+      }
 
-      // ---- Attempt 1: fast stream copy ----
-      exportStatusText.textContent = 'Cutting video (fast mode: stream copy)...';
       let success = false;
+
+      exportStatusText.textContent = 'Memproses video...';
       try{
-        await runFFmpeg([
-          '-ss', startStr,
-          '-to', endStr,
-          '-i', inputName,
-          '-c', 'copy',
-          '-avoid_negative_ts', 'make_zero',
-          outputName
-        ]);
-        success = fileExistsAndValid(outputName);
+        const args1 = buildArgs({ inputName, subName, dubName, outputName, forceReencode:false });
+        await runFFmpeg(args1);
+        success = await fileExistsAndValid(outputName);
       }catch(e){
-        log('[stream-copy attempt failed] ' + (e.message||e));
+        log('[percobaan 1 gagal] ' + (e.message||e));
         success = false;
       }
 
       if(state.cancelRequested) throw new Error('cancelled');
 
-      // ---- Attempt 2: re-encode fallback ----
       if(!success){
-        log('Stream copy failed or produced invalid output. Retrying with re-encode...');
-        exportStatusText.textContent = 'Cutting video (re-encoding, this may take longer)...';
-        try{ state.ffmpeg.FS('unlink', outputName); }catch(e){}
-        await runFFmpeg([
-          '-ss', startStr,
-          '-to', endStr,
-          '-i', inputName,
-          '-c:v', 'libx264',
-          '-preset', 'veryfast',
-          '-c:a', 'aac',
-          outputName
-        ]);
-        success = fileExistsAndValid(outputName);
+        log('Percobaan cepat gagal. Mencoba render ulang penuh...');
+        exportStatusText.textContent = 'Memproses ulang (render penuh, lebih lama)...';
+        try{ await state.ffmpeg.deleteFile(outputName); }catch(e){}
+        const args2 = buildArgs({ inputName, subName, dubName, outputName, forceReencode:true });
+        await runFFmpeg(args2);
+        success = await fileExistsAndValid(outputName);
       }
 
       if(!success){
-        throw new Error('Export failed: output file was not created. The video may be corrupted or unsupported.');
+        throw new Error('Ekspor gagal: file output tidak terbentuk. Video mungkin rusak atau tidak didukung.');
       }
 
-      // Read result
-      const result = state.ffmpeg.FS('readFile', outputName);
-      const blob = new Blob([result.buffer], {type:'video/mp4'});
+      const result = await state.ffmpeg.readFile(outputName);
+      const mime = outExt === 'mkv' ? 'video/x-matroska' : 'video/mp4';
+      const blob = new Blob([result.buffer], {type:mime});
       const url = URL.createObjectURL(blob);
 
       downloadLink.href = url;
-      downloadLink.download = state.fileName + '_trim.mp4';
+      downloadLink.download = state.fileName + '_hasil.' + outExt;
       downloadWrap.classList.remove('hidden');
-      exportStatusText.textContent = 'Done!';
-      toast('Export complete!', 'success');
+      exportStatusText.textContent = 'Selesai!';
+      toast('Ekspor selesai!', 'success');
 
-      // Cleanup FS to avoid memory leaks; keep instance loaded for reuse
-      try{ state.ffmpeg.FS('unlink', inputName); }catch(e){}
-      try{ state.ffmpeg.FS('unlink', outputName); }catch(e){}
+      try{ await state.ffmpeg.deleteFile(inputName); }catch(e){}
+      try{ await state.ffmpeg.deleteFile(outputName); }catch(e){}
+      if(subName) try{ await state.ffmpeg.deleteFile(subName); }catch(e){}
+      if(dubName) try{ await state.ffmpeg.deleteFile(dubName); }catch(e){}
 
     }catch(err){
       console.error(err);
       if(state.cancelRequested || (err && /cancelled/i.test(err.message||''))){
-        exportStatusText.textContent = 'Cancelled';
-        toast('Export cancelled.', 'error');
+        exportStatusText.textContent = 'Dibatalkan';
+        toast('Ekspor dibatalkan.', 'error');
       } else {
-        exportStatusText.textContent = 'Export failed';
-        const msg = (err && err.message) ? err.message : 'Unknown error during export.';
+        exportStatusText.textContent = 'Ekspor gagal';
+        const msg = (err && err.message) ? err.message : 'Terjadi kesalahan saat ekspor.';
         if(/memory/i.test(msg) || /out of memory/i.test(msg)){
-          toast('Memory error: the video may be too large for your browser/device.', 'error');
+          toast('Memori tidak cukup: video mungkin terlalu besar untuk browser/perangkat ini.', 'error');
         } else {
-          toast('Export error: ' + msg, 'error');
+          toast('Gagal ekspor: ' + msg, 'error');
         }
       }
-      // best-effort cleanup
-      try{ state.ffmpeg.FS('unlink', inputName); }catch(e){}
-      try{ state.ffmpeg.FS('unlink', outputName); }catch(e){}
+      try{ await state.ffmpeg.deleteFile(inputName); }catch(e){}
+      try{ await state.ffmpeg.deleteFile(outputName); }catch(e){}
     } finally {
       state.running = false;
       cutBtn.disabled = false;
@@ -1136,34 +1420,31 @@
     }
   }
 
-  function fileExistsAndValid(name){
+  async function fileExistsAndValid(name){
     try{
-      const f = state.ffmpeg.FS('readFile', name);
+      const f = await state.ffmpeg.readFile(name);
       return f && f.length > 0;
     }catch(e){ return false; }
   }
 
   async function runFFmpeg(args){
     log('$ ffmpeg ' + args.join(' '));
-    await state.ffmpeg.run(...args);
+    const rc = await state.ffmpeg.exec(args);
+    if(typeof rc === 'number' && rc !== 0){
+      throw new Error('ffmpeg exited with code ' + rc);
+    }
   }
 
-  function cancelExport(){
+  async function cancelExport(){
     if(!state.running) return;
     state.cancelRequested = true;
     try{
-      if(state.ffmpeg && state.ffmpeg.isLoaded && state.ffmpeg.isLoaded()){
-        state.ffmpeg.exit(); // terminates worker; will need reload on next run
-        state.ffmpegLoaded = false;
-        // Reinitialize a fresh instance for future exports
-        initFFmpeg();
-      }
+      state.ffmpeg.terminate();
+      state.ffmpegLoaded = false;
+      await initFFmpeg();
     }catch(e){ /* ignore */ }
   }
 
-  /* ============================================================
-     INIT
-  ============================================================ */
   volumeSlider.value = 1;
   initFFmpeg();
 
