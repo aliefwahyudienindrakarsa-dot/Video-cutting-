@@ -300,6 +300,23 @@
   .file-pick .fname{flex:1;font-size:.82rem;color:var(--text-dim);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
   .hint{font-size:.76rem;color:var(--text-dim);margin-top:8px;line-height:1.5;}
   .hint b{color:var(--text);}
+
+  .track-list{display:flex;flex-direction:column;gap:8px;}
+  .track-row{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+    background:rgba(255,255,255,0.04);border:1px solid var(--glass-border);
+    border-radius:var(--radius-sm);padding:8px 10px;
+  }
+  .track-row .trackLabelInput{
+    background:transparent;border:1px solid var(--glass-border);border-radius:8px;
+    padding:7px 9px;color:var(--text);font-size:.82rem;width:130px;flex-shrink:0;
+  }
+  .track-row .trackFname{
+    flex:1;min-width:80px;font-size:.78rem;color:var(--text-dim);
+    overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  }
+  .track-row .trackRemoveBtn{width:32px;height:32px;flex-shrink:0;color:var(--danger);font-weight:700;}
+  .track-empty{margin-top:0;}
 </style>
 </head>
 <body>
@@ -408,99 +425,136 @@
     </div>
 
     <div class="card">
-      <h2 class="section-title"><span class="n">4</span>Subtitle</h2>
-      <div class="switch-row">
+      <h2 class="section-title"><span class="n">4</span>Pengaturan Ekspor</h2>
+
+      <button class="btn btn-primary btn-block" id="presetAlightBtn" type="button">📱 Preset: Kompatibel Alight Motion / Editor HP</button>
+      <div class="hint" style="margin-top:8px;">Video yang rusak saat dibuka di Alight Motion biasanya karena kodek/format warna yang tidak standar. Preset ini otomatis pakai kombinasi paling aman: <b>MP4 · H.264 · yuv420p · AAC</b>.</div>
+
+      <div style="margin-top:18px;">
+        <div class="time-box" style="margin-bottom:0;">
+          <label>Format / Container</label>
+        </div>
+        <div class="seg" id="containerSeg" style="margin-top:8px;">
+          <input type="radio" name="container" id="containerMp4" value="mp4" checked>
+          <label for="containerMp4">MP4</label>
+          <input type="radio" name="container" id="containerMov" value="mov">
+          <label for="containerMov">MOV</label>
+          <input type="radio" name="container" id="containerMkv" value="mkv">
+          <label for="containerMkv">MKV</label>
+          <input type="radio" name="container" id="containerAvi" value="avi">
+          <label for="containerAvi">AVI</label>
+          <input type="radio" name="container" id="containerWebm" value="webm">
+          <label for="containerWebm">WEBM</label>
+        </div>
+      </div>
+
+      <div class="trim-grid" style="margin-top:16px;grid-template-columns:1fr 1fr;">
+        <div class="time-box">
+          <label>Codec Video</label>
+          <select id="videoCodecSelect" style="width:100%;margin-top:2px;"></select>
+        </div>
+        <div class="time-box">
+          <label>Codec Audio</label>
+          <select id="audioCodecSelect" style="width:100%;margin-top:2px;"></select>
+        </div>
+      </div>
+      <div class="hint" id="codecHint"></div>
+
+      <div style="margin-top:16px;">
+        <div class="time-box" style="margin-bottom:0;"><label>Resolusi</label></div>
+        <div class="seg" id="resModeSeg" style="margin-top:8px;">
+          <input type="radio" name="resMode" id="resModeOriginal" value="original" checked>
+          <label for="resModeOriginal">Sesuai Asli</label>
+          <input type="radio" name="resMode" id="resModePreset" value="preset">
+          <label for="resModePreset">Pilih</label>
+          <input type="radio" name="resMode" id="resModeCustom" value="custom">
+          <label for="resModeCustom">Custom</label>
+        </div>
+        <select id="resPresetSelect" class="hidden" style="width:100%;margin-top:10px;">
+          <option value="2160">2160p (4K)</option>
+          <option value="1440">1440p (2K)</option>
+          <option value="1080" selected>1080p (Full HD)</option>
+          <option value="720">720p (HD)</option>
+          <option value="480">480p</option>
+          <option value="360">360p</option>
+        </select>
+        <div class="trim-grid hidden" id="resCustomWrap" style="grid-template-columns:1fr 1fr;margin-top:10px;">
+          <div class="time-box"><label>Lebar (px)</label><input type="number" id="resCustomWidth" placeholder="mis: 1280" inputmode="numeric"></div>
+          <div class="time-box"><label>Tinggi (px)</label><input type="number" id="resCustomHeight" placeholder="mis: 720" inputmode="numeric"></div>
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="time-box" style="margin-bottom:0;"><label>Frame Rate (FPS)</label></div>
+        <div class="seg" id="fpsModeSeg" style="margin-top:8px;">
+          <input type="radio" name="fpsMode" id="fpsModeOriginal" value="original" checked>
+          <label for="fpsModeOriginal">Sesuai Asli</label>
+          <input type="radio" name="fpsMode" id="fpsModePreset" value="preset">
+          <label for="fpsModePreset">Pilih</label>
+          <input type="radio" name="fpsMode" id="fpsModeCustom" value="custom">
+          <label for="fpsModeCustom">Custom</label>
+        </div>
+        <select id="fpsPresetSelect" class="hidden" style="width:100%;margin-top:10px;">
+          <option value="24">24 fps (sinematik)</option>
+          <option value="25">25 fps</option>
+          <option value="30" selected>30 fps</option>
+          <option value="50">50 fps</option>
+          <option value="60">60 fps (halus)</option>
+        </select>
+        <div class="time-box hidden" id="fpsCustomWrap" style="margin-top:10px;">
+          <label>FPS Custom</label>
+          <input type="number" id="fpsCustomInput" placeholder="mis: 45" inputmode="numeric">
+        </div>
+      </div>
+
+      <div style="margin-top:16px;">
+        <div class="time-box" style="margin-bottom:0;"><label>Kualitas / Bitrate Video</label></div>
+        <div class="seg" id="qualityModeSeg" style="margin-top:8px;">
+          <input type="radio" name="qualityMode" id="qualityModeQuality" value="quality" checked>
+          <label for="qualityModeQuality">Kualitas (Otomatis)</label>
+          <input type="radio" name="qualityMode" id="qualityModeBitrate" value="bitrate">
+          <label for="qualityModeBitrate">Bitrate Manual</label>
+        </div>
+        <select id="qualityPresetSelect" style="width:100%;margin-top:10px;">
+          <option value="rendah">Rendah — ukuran file kecil</option>
+          <option value="sedang">Sedang</option>
+          <option value="tinggi" selected>Tinggi — rekomendasi</option>
+          <option value="sangatTinggi">Sangat Tinggi — file besar</option>
+        </select>
+        <div class="time-box hidden" id="bitrateCustomWrap" style="margin-top:10px;">
+          <label>Bitrate Video (kbps)</label>
+          <input type="number" id="videoBitrateInput" value="4000" inputmode="numeric">
+        </div>
+      </div>
+
+      <div class="trim-grid" style="margin-top:16px;grid-template-columns:1fr;">
+        <div class="time-box">
+          <label>Bitrate Audio</label>
+          <select id="audioBitrateSelect" style="width:100%;margin-top:2px;">
+            <option value="96">96 kbps</option>
+            <option value="128">128 kbps</option>
+            <option value="192" selected>192 kbps — rekomendasi</option>
+            <option value="256">256 kbps</option>
+            <option value="320">320 kbps</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="switch-row" style="margin-top:16px;">
         <div>
-          <div class="label">Tambah / Ganti Subtitle</div>
-          <div class="sub">Subtitle asli di video (jika ada) otomatis diganti dengan yang kamu unggah.</div>
+          <div class="label">Format Warna Aman (yuv420p)</div>
+          <div class="sub">Wajib nyala kalau untuk Alight Motion / editor HP lain. Beberapa video sumber pakai format warna 10-bit yang bikin aplikasi editor mobile gagal baca / video jadi rusak.</div>
         </div>
         <label class="switch">
-          <input type="checkbox" id="subEnable">
+          <input type="checkbox" id="safeFormatToggle" checked>
           <span class="track-bg"></span><span class="thumb"></span>
         </label>
       </div>
-
-      <div class="panel-body hidden" id="subPanel">
-        <div class="file-pick" id="subFilePick">
-          <button class="btn btn-sm" id="subFileBtn">📄 Pilih File Subtitle</button>
-          <span class="fname" id="subFileName">Belum ada file (.srt, .vtt, .ass)</span>
-          <input type="file" id="subFile" accept=".srt,.vtt,.ass,.ssa">
-        </div>
-
-        <div style="margin-top:14px;">
-          <div class="seg" id="subModeSeg">
-            <input type="radio" name="subMode" id="subModeBurn" value="burn" checked>
-            <label for="subModeBurn">🔥 Tempel Permanen (Hardsub)</label>
-            <input type="radio" name="subMode" id="subModeSoft" value="soft">
-            <label for="subModeSoft">🗂️ Track Terpisah (Softsub)</label>
-          </div>
-        </div>
-        <div class="hint">
-          <b>Hardsub</b>: subtitle "dibakar" ke gambar video, selalu terlihat di semua pemutar, tapi video wajib di-render ulang (lebih lama) dan tidak bisa dimatikan.<br>
-          <b>Softsub</b>: subtitle jadi track terpisah yang bisa dinyalakan/dimatikan pemutar video (mis. VLC/MX Player). Lebih cepat diproses. Disarankan pakai output <b>MKV</b> untuk kompatibilitas terbaik.
-        </div>
-      </div>
     </div>
 
     <div class="card">
-      <h2 class="section-title"><span class="n">5</span>Dubbing / Ganti Audio</h2>
-      <div class="switch-row">
-        <div>
-          <div class="label">Tambah / Ganti Audio</div>
-          <div class="sub">Unggah file audio (dubbing, VO, musik) untuk mengganti, menambah, atau mencampur audio.</div>
-        </div>
-        <label class="switch">
-          <input type="checkbox" id="dubEnable">
-          <span class="track-bg"></span><span class="thumb"></span>
-        </label>
-      </div>
+      <h2 class="section-title"><span class="n">5</span>Ekspor</h2>
 
-      <div class="panel-body hidden" id="dubPanel">
-        <div class="file-pick" id="dubFilePick">
-          <button class="btn btn-sm" id="dubFileBtn">🎵 Pilih File Audio</button>
-          <span class="fname" id="dubFileName">Belum ada file (mp3, wav, aac, m4a, ogg)</span>
-          <input type="file" id="dubFile" accept="audio/*,.mp3,.wav,.aac,.m4a,.ogg,.flac">
-        </div>
-
-        <div style="margin-top:14px;">
-          <div class="seg" id="dubModeSeg">
-            <input type="radio" name="dubMode" id="dubModeReplace" value="replace" checked>
-            <label for="dubModeReplace">🔁 Ganti Total</label>
-            <input type="radio" name="dubMode" id="dubModeAdd" value="add">
-            <label for="dubModeAdd">➕ Tambah Track</label>
-            <input type="radio" name="dubMode" id="dubModeMix" value="mix">
-            <label for="dubModeMix">🎚️ Campur (Mix)</label>
-          </div>
-        </div>
-
-        <div id="mixVolWrap" class="hidden" style="margin-top:14px;">
-          <div class="time-box">
-            <label>Volume Audio Baru: <span id="mixVolLabel">50%</span></label>
-            <input type="range" id="mixVolSlider" min="0" max="100" step="5" value="50" style="width:100%;margin-top:8px;">
-          </div>
-        </div>
-
-        <div class="hint">
-          <b>Ganti Total</b>: audio asli dibuang, diganti audio baru.<br>
-          <b>Tambah Track</b>: audio asli tetap ada + audio baru jadi track ke-2 (bisa dipilih di pemutar, cocok untuk dubbing multi-bahasa). Disarankan output <b>MKV</b>.<br>
-          <b>Campur (Mix)</b>: audio asli dan audio baru digabung jadi satu track sesuai volume yang diatur.
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2 class="section-title"><span class="n">6</span>Format Output</h2>
-      <div class="seg" id="outFormatSeg">
-        <input type="radio" name="outFormat" id="outFormatMp4" value="mp4" checked>
-        <label for="outFormatMp4">MP4</label>
-        <input type="radio" name="outFormat" id="outFormatMkv" value="mkv">
-        <label for="outFormatMkv">MKV</label>
-      </div>
-      <div class="hint">Pakai <b>MKV</b> kalau menggunakan softsub atau menambah track audio — MKV paling fleksibel untuk banyak track subtitle/audio. Pakai <b>MP4</b> untuk kompatibilitas paling luas (medsos, WhatsApp, dll).</div>
-    </div>
-
-    <div class="card">
-      <h2 class="section-title"><span class="n">7</span>Ekspor</h2>
       <div class="flex-row">
         <button class="btn btn-primary btn-block" id="cutBtn">✂️ Proses Video</button>
         <button class="btn btn-danger hidden" id="cancelBtn">Batalkan</button>
@@ -538,10 +592,54 @@
     duration:0, trimStart:0, trimEnd:0,
     zoom:1, dragging:null, thumbnails:[],
     ffmpegLoaded:false, ffmpeg:null, running:false, cancelRequested:false,
-    outputFormat:'mp4',
-    sub:{ enabled:false, file:null, ext:'srt', mode:'burn' },
-    dub:{ enabled:false, file:null, ext:'mp3', mode:'replace', mixVolume:0.5 }
+    exp:{
+      container:'mp4',        // mp4 | mov | mkv | avi | webm
+      videoCodec:'h264',      // copy | h264 | h265 | mpeg4 | vp9
+      audioCodec:'aac',       // copy | aac | mp3 | opus | vorbis
+      resMode:'original',     // original | preset | custom
+      resPreset:'1080',
+      customWidth:null, customHeight:null,
+      fpsMode:'original',     // original | preset | custom
+      fpsPreset:30,
+      customFps:null,
+      qualityMode:'quality',  // quality | bitrate
+      qualityPreset:'tinggi', // rendah | sedang | tinggi | sangatTinggi
+      videoBitrateKbps:4000,
+      audioBitrateKbps:192,
+      safeFormat:true
+    }
   };
+
+  // ---- Export format / codec reference tables ----
+  const CONTAINER_VIDEO_CODECS = {
+    mp4:  ['h264','h265','mpeg4','copy'],
+    mov:  ['h264','h265','mpeg4','copy'],
+    mkv:  ['h264','h265','mpeg4','vp9','copy'],
+    avi:  ['mpeg4','h264','copy'],
+    webm: ['vp9']
+  };
+  const CONTAINER_AUDIO_CODECS = {
+    mp4:  ['aac','mp3','copy'],
+    mov:  ['aac','mp3','copy'],
+    mkv:  ['aac','mp3','opus','copy'],
+    avi:  ['mp3','aac','copy'],
+    webm: ['opus','vorbis']
+  };
+  const CODEC_LABELS = {
+    h264:'H.264 (paling kompatibel)', h265:'H.265 / HEVC (ukuran lebih kecil)',
+    mpeg4:'MPEG-4', vp9:'VP9', copy:'Salin Asli (tercepat, berisiko)',
+    aac:'AAC', mp3:'MP3', opus:'Opus', vorbis:'Vorbis'
+  };
+  const VIDEO_CODEC_NAME = { h264:'libx264', h265:'libx265', mpeg4:'mpeg4', vp9:'libvpx-vp9' };
+  const AUDIO_CODEC_NAME = { aac:'aac', mp3:'libmp3lame', opus:'libopus', vorbis:'libvorbis' };
+  const EXT_MAP  = { mp4:'mp4', mov:'mov', mkv:'mkv', avi:'avi', webm:'webm' };
+  const MIME_MAP = { mp4:'video/mp4', mov:'video/quicktime', mkv:'video/x-matroska', avi:'video/x-msvideo', webm:'video/webm' };
+  const QUALITY_CRF = {
+    h264:{ rendah:32, sedang:26, tinggi:21, sangatTinggi:18 },
+    h265:{ rendah:34, sedang:29, tinggi:24, sangatTinggi:20 },
+    vp9: { rendah:40, sedang:34, tinggi:28, sangatTinggi:22 }
+  };
+  const QUALITY_QSCALE_MPEG4 = { rendah:24, sedang:15, tinggi:8, sangatTinggi:3 }; // lower = better
 
   const $ = (id)=>document.getElementById(id);
   const video = $('video');
@@ -986,71 +1084,142 @@
     if(state.duration){ applyTimelineWidth(); buildRuler(); updateHandlesFromState(); movePlayheadTo(video.currentTime||0); }
   });
 
-  const subEnable = $('subEnable');
-  const subPanel = $('subPanel');
-  const subFileBtn = $('subFileBtn');
-  const subFile = $('subFile');
-  const subFileName = $('subFileName');
+  // ---- Export Settings UI ----
+  const videoCodecSelect = $('videoCodecSelect');
+  const audioCodecSelect = $('audioCodecSelect');
+  const codecHint = $('codecHint');
+  const resPresetSelect = $('resPresetSelect');
+  const resCustomWrap = $('resCustomWrap');
+  const resCustomWidth = $('resCustomWidth');
+  const resCustomHeight = $('resCustomHeight');
+  const fpsPresetSelect = $('fpsPresetSelect');
+  const fpsCustomWrap = $('fpsCustomWrap');
+  const fpsCustomInput = $('fpsCustomInput');
+  const qualityPresetSelect = $('qualityPresetSelect');
+  const bitrateCustomWrap = $('bitrateCustomWrap');
+  const videoBitrateInput = $('videoBitrateInput');
+  const audioBitrateSelect = $('audioBitrateSelect');
+  const safeFormatToggle = $('safeFormatToggle');
+  const presetAlightBtn = $('presetAlightBtn');
 
-  subEnable.addEventListener('change', ()=>{
-    state.sub.enabled = subEnable.checked;
-    subPanel.classList.toggle('hidden', !state.sub.enabled);
-  });
-  subFileBtn.addEventListener('click', ()=> subFile.click());
-  subFile.addEventListener('change', ()=>{
-    const f = subFile.files && subFile.files[0];
-    if(!f) return;
-    const ext = (f.name.split('.').pop()||'').toLowerCase();
-    if(!['srt','vtt','ass','ssa'].includes(ext)){
-      toast('Format subtitle tidak didukung: .' + ext, 'error');
-      subFile.value = '';
-      return;
+  function populateCodecSelects(){
+    const vCodecs = CONTAINER_VIDEO_CODECS[state.exp.container];
+    const aCodecs = CONTAINER_AUDIO_CODECS[state.exp.container];
+
+    videoCodecSelect.innerHTML = '';
+    vCodecs.forEach(c=>{
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = CODEC_LABELS[c] || c;
+      videoCodecSelect.appendChild(opt);
+    });
+    if(!vCodecs.includes(state.exp.videoCodec)) state.exp.videoCodec = vCodecs[0];
+    videoCodecSelect.value = state.exp.videoCodec;
+
+    audioCodecSelect.innerHTML = '';
+    aCodecs.forEach(c=>{
+      const opt = document.createElement('option');
+      opt.value = c; opt.textContent = CODEC_LABELS[c] || c;
+      audioCodecSelect.appendChild(opt);
+    });
+    if(!aCodecs.includes(state.exp.audioCodec)) state.exp.audioCodec = aCodecs[0];
+    audioCodecSelect.value = state.exp.audioCodec;
+
+    updateCodecHint();
+  }
+
+  function updateCodecHint(){
+    if(state.exp.videoCodec === 'copy'){
+      codecHint.innerHTML = '<b>Salin Asli</b>: tidak di-render ulang, sangat cepat, tapi resolusi/FPS/bitrate custom tidak akan berlaku dan berisiko gagal/rusak kalau kodek sumber tidak didukung container tujuan.';
+    } else if(state.exp.videoCodec === 'h265'){
+      codecHint.innerHTML = '<b>H.265/HEVC</b>: ukuran file lebih kecil di kualitas yang sama, tapi tidak semua aplikasi editor HP mendukungnya dengan baik. Kalau ragu, pakai H.264.';
+    } else {
+      codecHint.innerHTML = '';
     }
-    state.sub.file = f;
-    state.sub.ext = ext;
-    subFileName.textContent = f.name;
-  });
-  document.querySelectorAll('input[name="subMode"]').forEach(r=>{
-    r.addEventListener('change', ()=>{ state.sub.mode = document.querySelector('input[name="subMode"]:checked').value; });
-  });
+  }
 
-  const dubEnable = $('dubEnable');
-  const dubPanel = $('dubPanel');
-  const dubFileBtn = $('dubFileBtn');
-  const dubFile = $('dubFile');
-  const dubFileName = $('dubFileName');
-  const mixVolWrap = $('mixVolWrap');
-  const mixVolSlider = $('mixVolSlider');
-  const mixVolLabel = $('mixVolLabel');
+  function refreshExportUI(){
+    document.querySelectorAll('input[name="container"]').forEach(r=> r.checked = (r.value === state.exp.container));
+    populateCodecSelects();
+    document.querySelectorAll('input[name="resMode"]').forEach(r=> r.checked = (r.value === state.exp.resMode));
+    resPresetSelect.classList.toggle('hidden', state.exp.resMode !== 'preset');
+    resCustomWrap.classList.toggle('hidden', state.exp.resMode !== 'custom');
+    resPresetSelect.value = state.exp.resPreset;
+    if(state.exp.customWidth) resCustomWidth.value = state.exp.customWidth;
+    if(state.exp.customHeight) resCustomHeight.value = state.exp.customHeight;
 
-  dubEnable.addEventListener('change', ()=>{
-    state.dub.enabled = dubEnable.checked;
-    dubPanel.classList.toggle('hidden', !state.dub.enabled);
-  });
-  dubFileBtn.addEventListener('click', ()=> dubFile.click());
-  dubFile.addEventListener('change', ()=>{
-    const f = dubFile.files && dubFile.files[0];
-    if(!f) return;
-    const ext = (f.name.split('.').pop()||'').toLowerCase();
-    state.dub.file = f;
-    state.dub.ext = ext || 'mp3';
-    dubFileName.textContent = f.name;
-  });
-  document.querySelectorAll('input[name="dubMode"]').forEach(r=>{
+    document.querySelectorAll('input[name="fpsMode"]').forEach(r=> r.checked = (r.value === state.exp.fpsMode));
+    fpsPresetSelect.classList.toggle('hidden', state.exp.fpsMode !== 'preset');
+    fpsCustomWrap.classList.toggle('hidden', state.exp.fpsMode !== 'custom');
+    fpsPresetSelect.value = state.exp.fpsPreset;
+    if(state.exp.customFps) fpsCustomInput.value = state.exp.customFps;
+
+    document.querySelectorAll('input[name="qualityMode"]').forEach(r=> r.checked = (r.value === state.exp.qualityMode));
+    qualityPresetSelect.classList.toggle('hidden', state.exp.qualityMode !== 'quality');
+    bitrateCustomWrap.classList.toggle('hidden', state.exp.qualityMode !== 'bitrate');
+    qualityPresetSelect.value = state.exp.qualityPreset;
+    videoBitrateInput.value = state.exp.videoBitrateKbps;
+
+    audioBitrateSelect.value = String(state.exp.audioBitrateKbps);
+    safeFormatToggle.checked = state.exp.safeFormat;
+  }
+
+  document.querySelectorAll('input[name="container"]').forEach(r=>{
     r.addEventListener('change', ()=>{
-      state.dub.mode = document.querySelector('input[name="dubMode"]:checked').value;
-      mixVolWrap.classList.toggle('hidden', state.dub.mode !== 'mix');
+      state.exp.container = document.querySelector('input[name="container"]:checked').value;
+      populateCodecSelects();
     });
   });
-  mixVolSlider.addEventListener('input', ()=>{
-    const pct = parseInt(mixVolSlider.value,10);
-    mixVolLabel.textContent = pct + '%';
-    state.dub.mixVolume = pct/100;
+  videoCodecSelect.addEventListener('change', ()=>{ state.exp.videoCodec = videoCodecSelect.value; updateCodecHint(); });
+  audioCodecSelect.addEventListener('change', ()=>{ state.exp.audioCodec = audioCodecSelect.value; });
+
+  document.querySelectorAll('input[name="resMode"]').forEach(r=>{
+    r.addEventListener('change', ()=>{
+      state.exp.resMode = document.querySelector('input[name="resMode"]:checked').value;
+      resPresetSelect.classList.toggle('hidden', state.exp.resMode !== 'preset');
+      resCustomWrap.classList.toggle('hidden', state.exp.resMode !== 'custom');
+    });
+  });
+  resPresetSelect.addEventListener('change', ()=>{ state.exp.resPreset = resPresetSelect.value; });
+  resCustomWidth.addEventListener('input', ()=>{ state.exp.customWidth = parseInt(resCustomWidth.value,10) || null; });
+  resCustomHeight.addEventListener('input', ()=>{ state.exp.customHeight = parseInt(resCustomHeight.value,10) || null; });
+
+  document.querySelectorAll('input[name="fpsMode"]').forEach(r=>{
+    r.addEventListener('change', ()=>{
+      state.exp.fpsMode = document.querySelector('input[name="fpsMode"]:checked').value;
+      fpsPresetSelect.classList.toggle('hidden', state.exp.fpsMode !== 'preset');
+      fpsCustomWrap.classList.toggle('hidden', state.exp.fpsMode !== 'custom');
+    });
+  });
+  fpsPresetSelect.addEventListener('change', ()=>{ state.exp.fpsPreset = parseInt(fpsPresetSelect.value,10); });
+  fpsCustomInput.addEventListener('input', ()=>{ state.exp.customFps = parseInt(fpsCustomInput.value,10) || null; });
+
+  document.querySelectorAll('input[name="qualityMode"]').forEach(r=>{
+    r.addEventListener('change', ()=>{
+      state.exp.qualityMode = document.querySelector('input[name="qualityMode"]:checked').value;
+      qualityPresetSelect.classList.toggle('hidden', state.exp.qualityMode !== 'quality');
+      bitrateCustomWrap.classList.toggle('hidden', state.exp.qualityMode !== 'bitrate');
+    });
+  });
+  qualityPresetSelect.addEventListener('change', ()=>{ state.exp.qualityPreset = qualityPresetSelect.value; });
+  videoBitrateInput.addEventListener('input', ()=>{ state.exp.videoBitrateKbps = parseInt(videoBitrateInput.value,10) || 4000; });
+  audioBitrateSelect.addEventListener('change', ()=>{ state.exp.audioBitrateKbps = parseInt(audioBitrateSelect.value,10); });
+  safeFormatToggle.addEventListener('change', ()=>{ state.exp.safeFormat = safeFormatToggle.checked; });
+
+  presetAlightBtn.addEventListener('click', ()=>{
+    state.exp.container = 'mp4';
+    state.exp.videoCodec = 'h264';
+    state.exp.audioCodec = 'aac';
+    state.exp.resMode = 'original';
+    state.exp.fpsMode = 'original';
+    state.exp.qualityMode = 'quality';
+    state.exp.qualityPreset = 'tinggi';
+    state.exp.audioBitrateKbps = 192;
+    state.exp.safeFormat = true;
+    refreshExportUI();
+    toast('Preset Alight Motion diterapkan.', 'success');
   });
 
-  document.querySelectorAll('input[name="outFormat"]').forEach(r=>{
-    r.addEventListener('change', ()=>{ state.outputFormat = document.querySelector('input[name="outFormat"]:checked').value; });
-  });
+  populateCodecSelects();
 
   const ffmpegStatusText = $('ffmpegStatusText');
   const ffmpegProgressBar = $('ffmpegProgressBar');
@@ -1248,56 +1417,95 @@
     }
   }
 
-  function buildArgs({ inputName, subName, dubName, outputName, forceReencode }){
+  function buildArgs({ inputName, outputName, forceReencode }){
     const startStr = formatTime(state.trimStart);
     const endStr = formatTime(state.trimEnd);
     const args = ['-ss', startStr, '-to', endStr, '-i', inputName];
 
-    let nextIdx = 1;
-    let subIdx = null, dubIdx = null;
-    const hasSoftSub = !!subName && state.sub.mode === 'soft';
-    const hasBurnSub = !!subName && state.sub.mode === 'burn';
-    const hasDub = !!dubName;
-
-    if(hasSoftSub){ args.push('-i', subName); subIdx = nextIdx++; }
-    if(hasDub){ args.push('-i', dubName); dubIdx = nextIdx++; }
-
     args.push('-map', '0:v:0');
-    if(hasBurnSub){
-      args.push('-vf', `subtitles=${subName}`);
+    args.push('-map', '0:a:0?');
+
+    const e = state.exp;
+    let useCopy = e.videoCodec === 'copy' && !forceReencode;
+    // Stream copy can't apply scale/fps filters, so silently fall back to
+    // re-encoding (H.264) if the user picked "copy" together with a custom
+    // resolution or fps — otherwise those settings would be ignored.
+    if(useCopy && (e.resMode !== 'original' || e.fpsMode !== 'original')){
+      useCopy = false;
     }
 
-    if(hasDub && state.dub.mode === 'mix'){
-      const vol2 = typeof state.dub.mixVolume === 'number' ? state.dub.mixVolume : 0.5;
-      const vol1 = 1 - vol2;
-      const fc = `[0:a:0]volume=${vol1.toFixed(2)}[a0];[${dubIdx}:a:0]volume=${vol2.toFixed(2)}[a1];[a0][a1]amix=inputs=2:duration=longest:dropout_transition=0[aout]`;
-      args.push('-filter_complex', fc, '-map', '[aout]');
-    } else if(hasDub && state.dub.mode === 'replace'){
-      args.push('-map', `${dubIdx}:a:0`);
-    } else if(hasDub && state.dub.mode === 'add'){
-      args.push('-map', '0:a:0?', '-map', `${dubIdx}:a:0`);
-    } else {
-      args.push('-map', '0:a:0?');
-    }
-
-    if(hasSoftSub){
-      args.push('-map', `${subIdx}:0`);
-    }
-
-    const needVideoReencode = forceReencode || hasBurnSub;
-    args.push('-c:v', needVideoReencode ? 'libx264' : 'copy');
-    if(needVideoReencode){ args.push('-preset','veryfast','-crf','23'); }
-
-    const needAudioReencode = forceReencode || (hasDub && ['mix','replace','add'].includes(state.dub.mode));
-    args.push('-c:a', needAudioReencode ? 'aac' : 'copy');
-    if(needAudioReencode){ args.push('-b:a','192k'); }
-
-    if(hasSoftSub){
-      if(state.outputFormat === 'mkv'){
-        args.push('-c:s', ['ass','ssa'].includes(state.sub.ext) ? 'copy' : 'srt');
-      } else {
-        args.push('-c:s', 'mov_text');
+    // ---- video filters (scale + safe pixel format) ----
+    const vf = [];
+    if(!useCopy){
+      if(e.resMode === 'preset'){
+        vf.push(`scale=-2:${e.resPreset}`);
+      } else if(e.resMode === 'custom' && e.customWidth && e.customHeight){
+        vf.push(`scale=${e.customWidth}:${e.customHeight}`);
       }
+      if(e.safeFormat){
+        vf.push('format=yuv420p');
+      }
+    }
+    if(vf.length){ args.push('-vf', vf.join(',')); }
+
+    // ---- fps ----
+    if(!useCopy){
+      if(e.fpsMode === 'preset'){
+        args.push('-r', String(e.fpsPreset));
+      } else if(e.fpsMode === 'custom' && e.customFps){
+        args.push('-r', String(e.customFps));
+      }
+    }
+
+    // ---- video codec ----
+    if(forceReencode && e.videoCodec === 'copy'){
+      // last-resort fallback: force safe H.264 regardless of user's codec pick
+      args.push('-c:v', 'libx264', '-preset', 'veryfast', '-crf', '23');
+    } else if(useCopy){
+      args.push('-c:v', 'copy');
+    } else {
+      const codecKey = e.videoCodec === 'copy' ? 'h264' : e.videoCodec;
+      const codecName = VIDEO_CODEC_NAME[codecKey] || 'libx264';
+      args.push('-c:v', codecName);
+
+      if(codecName === 'libx264' || codecName === 'libx265'){
+        args.push('-preset', codecName === 'libx265' ? 'fast' : 'veryfast');
+      } else if(codecName === 'libvpx-vp9'){
+        args.push('-deadline', 'good', '-cpu-used', '4', '-row-mt', '1');
+      }
+
+      if(e.qualityMode === 'bitrate'){
+        args.push('-b:v', `${e.videoBitrateKbps}k`);
+      } else {
+        if(codecKey === 'mpeg4'){
+          args.push('-q:v', String(QUALITY_QSCALE_MPEG4[e.qualityPreset] ?? 8));
+        } else if(codecKey === 'vp9'){
+          args.push('-crf', String(QUALITY_CRF.vp9[e.qualityPreset] ?? 28), '-b:v', '0');
+        } else {
+          args.push('-crf', String(QUALITY_CRF[codecKey][e.qualityPreset] ?? 21));
+        }
+      }
+
+      // Critical mobile-editor compatibility fix: ffmpeg tags HEVC in MP4/MOV
+      // as "hev1" by default, which many mobile apps (incl. some Android
+      // video editors) fail to recognize. "hvc1" is the widely-compatible tag.
+      if(codecKey === 'h265' && (e.container === 'mp4' || e.container === 'mov')){
+        args.push('-tag:v', 'hvc1');
+      }
+    }
+
+    // ---- audio codec ----
+    if(forceReencode && e.audioCodec === 'copy'){
+      args.push('-c:a', 'aac', '-b:a', '192k');
+    } else if(e.audioCodec === 'copy'){
+      args.push('-c:a', 'copy');
+    } else {
+      const audioCodecName = AUDIO_CODEC_NAME[e.audioCodec] || 'aac';
+      args.push('-c:a', audioCodecName, '-b:a', `${e.audioBitrateKbps}k`);
+    }
+
+    if(e.container === 'mp4' || e.container === 'mov'){
+      args.push('-movflags', '+faststart');
     }
 
     args.push('-avoid_negative_ts', 'make_zero');
@@ -1314,12 +1522,12 @@
       toast('Rentang potong tidak valid.', 'error');
       return;
     }
-    if(state.sub.enabled && !state.sub.file){
-      toast('Aktifkan subtitle tapi belum pilih file subtitle.', 'error');
+    if(state.exp.resMode === 'custom' && (!state.exp.customWidth || !state.exp.customHeight)){
+      toast('Isi lebar & tinggi resolusi custom terlebih dahulu.', 'error');
       return;
     }
-    if(state.dub.enabled && !state.dub.file){
-      toast('Aktifkan dubbing tapi belum pilih file audio.', 'error');
+    if(state.exp.fpsMode === 'custom' && !state.exp.customFps){
+      toast('Isi nilai FPS custom terlebih dahulu.', 'error');
       return;
     }
 
@@ -1337,28 +1545,18 @@
 
     const fetchFile = window.__fetchFile;
     const inputName = 'input.' + state.fileExt;
-    const outExt = state.outputFormat === 'mkv' ? 'mkv' : 'mp4';
+    const outExt = EXT_MAP[state.exp.container] || 'mp4';
     const outputName = 'output.' + outExt;
-    let subName = null, dubName = null;
 
     try{
       exportStatusText.textContent = 'Memuat file ke memori...';
       await state.ffmpeg.writeFile(inputName, await fetchFile(state.file));
 
-      if(state.sub.enabled && state.sub.file){
-        subName = 'sub.' + state.sub.ext;
-        await state.ffmpeg.writeFile(subName, await fetchFile(state.sub.file));
-      }
-      if(state.dub.enabled && state.dub.file){
-        dubName = 'dub.' + state.dub.ext;
-        await state.ffmpeg.writeFile(dubName, await fetchFile(state.dub.file));
-      }
-
       let success = false;
 
       exportStatusText.textContent = 'Memproses video...';
       try{
-        const args1 = buildArgs({ inputName, subName, dubName, outputName, forceReencode:false });
+        const args1 = buildArgs({ inputName, outputName, forceReencode:false });
         await runFFmpeg(args1);
         success = await fileExistsAndValid(outputName);
       }catch(e){
@@ -1369,10 +1567,10 @@
       if(state.cancelRequested) throw new Error('cancelled');
 
       if(!success){
-        log('Percobaan cepat gagal. Mencoba render ulang penuh...');
+        log('Percobaan cepat gagal. Mencoba render ulang penuh (H.264 aman)...');
         exportStatusText.textContent = 'Memproses ulang (render penuh, lebih lama)...';
         try{ await state.ffmpeg.deleteFile(outputName); }catch(e){}
-        const args2 = buildArgs({ inputName, subName, dubName, outputName, forceReencode:true });
+        const args2 = buildArgs({ inputName, outputName, forceReencode:true });
         await runFFmpeg(args2);
         success = await fileExistsAndValid(outputName);
       }
@@ -1382,7 +1580,7 @@
       }
 
       const result = await state.ffmpeg.readFile(outputName);
-      const mime = outExt === 'mkv' ? 'video/x-matroska' : 'video/mp4';
+      const mime = MIME_MAP[state.exp.container] || 'video/mp4';
       const blob = new Blob([result.buffer], {type:mime});
       const url = URL.createObjectURL(blob);
 
@@ -1394,8 +1592,6 @@
 
       try{ await state.ffmpeg.deleteFile(inputName); }catch(e){}
       try{ await state.ffmpeg.deleteFile(outputName); }catch(e){}
-      if(subName) try{ await state.ffmpeg.deleteFile(subName); }catch(e){}
-      if(dubName) try{ await state.ffmpeg.deleteFile(dubName); }catch(e){}
 
     }catch(err){
       console.error(err);
